@@ -1,0 +1,20 @@
+const shipmentQueries = require("../queries/shipmentQueries");
+
+async function getState(req, res) {
+  const state = await shipmentQueries.getShipmentState(req.params.id);
+  if (!state) return res.status(404).json({ error: "Shipment not found" });
+  res.json(state);
+}
+
+async function getEvents(req, res) {
+  const events = await shipmentQueries.getShipmentEvents(req.params.id);
+  if (events.length === 0) return res.status(404).json({ error: "Shipment not found" });
+  res.json(events);
+}
+
+async function listIds(req, res) {
+  const ids = await shipmentQueries.listShipmentIds();
+  res.json(ids);
+}
+
+module.exports = { getState, getEvents, listIds };

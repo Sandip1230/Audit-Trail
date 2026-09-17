@@ -1,0 +1,37 @@
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+
+async function handle(res) {
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error || `Request failed: ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function fetchShipmentState(id) {
+  const res = await fetch(`${API_BASE_URL}/shipments/${id}`);
+  return handle(res);
+}
+
+export async function fetchShipmentIds() {
+  const res = await fetch(`${API_BASE_URL}/shipments`);
+  return handle(res);
+}
+
+export async function createShipment(aggregateId, origin, destination) {
+  const res = await fetch(`${API_BASE_URL}/shipments`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ aggregateId, origin, destination }),
+  });
+  return handle(res);
+}
+
+export async function sendCommand(id, action, payload) {
+  const res = await fetch(`${API_BASE_URL}/shipments/${id}/${action}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return handle(res);
+}
