@@ -1,13 +1,19 @@
 import { useEffect, useState } from "react";
-import SearchBar from "../components/SearchBar";
-import { fetchShipmentState, fetchShipmentIds, createShipment, sendCommand } from "../services/api";
+import Logo from "../components/Logo";
+import Timeline from "../components/Timeline/Timeline";
+import { fetchShipmentState, fetchShipmentEvents, fetchShipmentIds, createShipment, sendCommand } from "../services/api";
+import "./ShipmentDashboard.css";
+
+const STATUS_LABEL = { created: "Created", on_ship: "On Ship", arrived: "Arrived" };
 
 function ShipmentDashboard() {
   const [ids, setIds] = useState([]);
+  const [searchValue, setSearchValue] = useState("");
+  const [newId, setNewId] = useState("");
   const [activeId, setActiveId] = useState(null);
   const [state, setState] = useState(null);
+  const [events, setEvents] = useState([]);
   const [error, setError] = useState("");
-  const [newId, setNewId] = useState("");
 
   const loadIds = () => fetchShipmentIds().then(setIds).catch(() => {});
 
@@ -15,25 +21,33 @@ function ShipmentDashboard() {
     loadIds();
   }, []);
 
-  const handleSearch = async (id) => {
+  const load = async (id) => {
     setError("");
     setActiveId(id);
     try {
-      const data = await fetchShipmentState(id);
-      setState(data);
+      const [stateData, eventsData] = await Promise.all([fetchShipmentState(id), fetchShipmentEvents(id)]);
+      setState(stateData);
+      setEvents(eventsData);
     } catch (err) {
       setState(null);
+      setEvents([]);
       setError(err.message);
     }
+  };
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    if (searchValue.trim()) load(searchValue.trim());
   };
 
   const handleCreate = async () => {
     if (!newId.trim()) return;
     try {
       await createShipment(newId.trim(), "Rotterdam", "New York");
+      const id = newId.trim();
       setNewId("");
       loadIds();
-      handleSearch(newId.trim());
+      load(id);
     } catch (err) {
       setError(err.message);
     }
@@ -43,46 +57,78 @@ function ShipmentDashboard() {
     if (!activeId) return;
     try {
       await sendCommand(activeId, action, payload);
-      handleSearch(activeId);
+      load(activeId);
     } catch (err) {
       setError(err.message);
     }
   };
 
   return (
-    <div style={{ maxWidth: 640, margin: "0 auto", padding: "40px 24px" }}>
-      <h1 style={{ fontSize: 22, marginBottom: 4 }}>Audit Trail</h1>
-      <p style={{ color: "#5b6478", fontSize: 13, marginBottom: 24 }}>Event-sourced shipment ledger</p>
+    <div className="at-shell">
+      <header className="at-header">
+        <Logo size={32} />
+        <span className="at-brand-text">Audit Trail</span>
+        <span className="at-brand-sub">event-sourced ledger</span>
+      </header>
 
-      <SearchBar onSearch={handleSearch} suggestions={ids} />
+      <main className="at-main">
+        <div className="at-search-card">
+          <h1>Look up a shipment</h1>
+          <p>Enter a shipment ID to reconstruct its current state from the event log.</p>
 
-      <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-        <input
-          value={newId}
-          onChange={(e) => setNewId(e.target.value)}
-          placeholder="New shipment ID to create"
-          style={{ flex: 1, padding: "8px 10px", border: "1px solid #d5d9e3", borderRadius: 8, fontSize: 13 }}
-        />
-        <button onClick={handleCreate} style={{ padding: "8px 14px", background: "#111827", color: "#fff", border: "none", borderRadius: 8, fontSize: 13, cursor: "pointer" }}>
-          Create Shipment
-        </button>
-      </div>
+          <form onSubmit={handleSearch} className="at-form-row">
+            <input
+              className="at-input"
+              list="shipment-ids"
+              value={searchValue}
+              onChange={(e) => setSearchValue(e.target.value)}
+              placeholder="e.g. CNT-1001"
+            />
+            <datalist id="shipment-ids">
+              {ids.map((id) => <option key={id} value={id} />)}
+            </datalist>
+            <button type="submit" className="at-btn at-btn--primary">Look up</button>
+          </form>
 
-      {error && <div style={{ marginTop: 16, color: "#dc2626", fontSize: 13 }}>{error}</div>}
+          <div className="at-divider" />
 
-      {state && (
-        <div style={{ marginTop: 24, padding: 20, background: "#fff", border: "1px solid #e5e7eb", borderRadius: 10 }}>
-          <h2 style={{ fontSize: 16, margin: "0 0 8px" }}>{state.aggregateId}</h2>
-          <pre style={{ fontSize: 12, background: "#f6f7fb", padding: 12, borderRadius: 8, overflowX: "auto" }}>
-            {JSON.stringify(state, null, 2)}
-          </pre>
-          <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-            <button onClick={() => runCommand("move", { vessel: "MSC Aurora" })}>Load on Ship</button>
-            <button onClick={() => runCommand("temperature", { temperature: 8.5 })}>Record Temp Spike</button>
-            <button onClick={() => runCommand("arrive", { port: "Port of NY/NJ" })}>Mark Arrived</button>
+          <div className="at-form-row">
+            <input
+              className="at-input"
+              value={newId}
+              onChange={(e) => setNewId(e.target.value)}
+              placeholder="New shipment ID to create"
+            />
+            <button onClick={handleCreate} className="at-btn at-btn--dark">Create Shipment</button>
           </div>
+
+          {error && <div className="at-error">{error}</div>}
         </div>
-      )}
+
+        {state && (
+          <div className="at-state-card">
+            <div className="at-state-header">
+              <span className="at-state-id">{state.aggregateId}</span>
+              <span className={`at-status-badge at-status-badge--${state.status}`}>{STATUS_LABEL[state.status] || state.status}</span>
+            </div>
+            <div className="at-state-route">
+              {state.origin} → {state.destination}
+              {state.vessel && ` · via ${state.vessel}`}
+              {state.lastTemperature != null && ` · last temp ${state.lastTemperature}°C`}
+            </div>
+
+            <div className="at-section-label">Actions</div>
+            <div className="at-actions">
+              <button className="at-action-btn" onClick={() => runCommand("move", { vessel: "MSC Aurora" })}>Load on Ship</button>
+              <button className="at-action-btn" onClick={() => runCommand("temperature", { temperature: 8.5 })}>Record Temp Spike</button>
+              <button className="at-action-btn" onClick={() => runCommand("arrive", { port: "Port of NY/NJ" })}>Mark Arrived</button>
+            </div>
+
+            <div className="at-section-label">Event History</div>
+            <Timeline events={events} />
+          </div>
+        )}
+      </main>
     </div>
   );
 }

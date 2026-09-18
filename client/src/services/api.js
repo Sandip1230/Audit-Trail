@@ -35,3 +35,8 @@ export async function sendCommand(id, action, payload) {
   });
   return handle(res);
 }
+
+export async function fetchShipmentEvents(id) {
+  const res = await fetch(`${API_BASE_URL}/shipments/${id}/events`);
+  return handle(res);
+}
