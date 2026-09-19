@@ -12,6 +12,8 @@ A logistics manager looks up a shipping container. Instead of querying a "curren
 - **Event replay/fold**: shipment state is computed fresh from its event log on every read, never stored as a separate "current state" document
 - Commands implemented: create shipment, load on ship, record temperature spike, mark arrived
 - **Timeline UI**: a vertical, icon-coded timeline rendering the raw event sequence for any shipment, with per-event payload detail
+- **Read-model projections (Week 3)**: a background worker incrementally folds new events onto a separate `ShipmentReadModel` collection, so state reads are O(1) lookups instead of full-log replays; self-heals via `rebuildProjection` if a projection is ever missing or stale
+- **State scrubber**: a slider that reconstructs and displays a shipment's exact state at any point in its event history, computed client-side
 
 ## 💻 Tech Stack
 - **Backend:** Node.js, Express, MongoDB/Mongoose

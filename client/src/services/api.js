@@ -40,3 +40,8 @@ export async function fetchShipmentEvents(id) {
   const res = await fetch(`${API_BASE_URL}/shipments/${id}/events`);
   return handle(res);
 }
+
+export async function rebuildProjection(id) {
+  const res = await fetch(`${API_BASE_URL}/shipments/${id}/rebuild-projection`, { method: "POST" });
+  return handle(res);
+}

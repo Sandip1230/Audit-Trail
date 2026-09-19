@@ -17,4 +17,12 @@ async function listIds(req, res) {
   res.json(ids);
 }
 
+const { rebuildProjection } = require("../services/projectionEngine");
+
+async function rebuild(req, res) {
+  const state = await rebuildProjection(req.params.id);
+  if (!state) return res.status(404).json({ error: "Shipment not found" });
+  res.json(state);
+}
+
 module.exports = { getState, getEvents, listIds };

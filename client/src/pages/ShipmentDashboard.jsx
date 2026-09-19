@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import Logo from "../components/Logo";
 import Timeline from "../components/Timeline/Timeline";
-import { fetchShipmentState, fetchShipmentEvents, fetchShipmentIds, createShipment, sendCommand } from "../services/api";
+import StateScrubber from "../components/StateScrubber/StateScrubber";
+import { fetchShipmentState, fetchShipmentEvents, fetchShipmentIds, createShipment, sendCommand, rebuildProjection } from "../services/api";
 import "./ShipmentDashboard.css";
 
 const STATUS_LABEL = { created: "Created", on_ship: "On Ship", arrived: "Arrived" };
@@ -58,6 +59,16 @@ function ShipmentDashboard() {
     try {
       await sendCommand(activeId, action, payload);
       load(activeId);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleRebuild = async () => {
+    if (!activeId) return;
+    try {
+      const stateData = await rebuildProjection(activeId);
+      setState(stateData);
     } catch (err) {
       setError(err.message);
     }
@@ -122,7 +133,11 @@ function ShipmentDashboard() {
               <button className="at-action-btn" onClick={() => runCommand("move", { vessel: "MSC Aurora" })}>Load on Ship</button>
               <button className="at-action-btn" onClick={() => runCommand("temperature", { temperature: 8.5 })}>Record Temp Spike</button>
               <button className="at-action-btn" onClick={() => runCommand("arrive", { port: "Port of NY/NJ" })}>Mark Arrived</button>
+              <button className="at-action-btn" onClick={handleRebuild}>Rebuild Projection</button>
             </div>
+
+            <div className="at-section-label">Rewind</div>
+            <StateScrubber events={events} />
 
             <div className="at-section-label">Event History</div>
             <Timeline events={events} />

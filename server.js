@@ -5,6 +5,7 @@ const connectDB = require("./config/db");
 const commandRoutes = require("./routes/command.routes");
 const queryRoutes = require("./routes/query.routes");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
+const { startProjectionWorker } = require("./workers/projectionWorker");
 
 const PORT = process.env.PORT || 5000;
 const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN || "*";
@@ -25,5 +26,6 @@ app.use(notFound);
 app.use(errorHandler);
 
 connectDB().then(() => {
+  startProjectionWorker();
   app.listen(PORT, () => console.log(`Audit Trail server listening on port ${PORT}`));
 });
