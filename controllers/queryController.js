@@ -25,4 +25,4 @@ async function rebuild(req, res) {
   res.json(state);
 }
 
-module.exports = { getState, getEvents, listIds };
+module.exports = { getState, getEvents, listIds, rebuild };

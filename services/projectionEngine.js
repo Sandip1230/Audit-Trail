@@ -47,4 +47,15 @@ async function rebuildProjection(aggregateId) {
   return state;
 }
 
-module.exports = { applyEvent, rebuildProjection };
+// Applies one already-persisted event to the read model incrementally —
+// what the projection worker calls on each new event, instead of
+// rebuildProjection's full replay.
+async function projectEvent(event) {
+  const current = await ShipmentReadModel.findOne({ aggregateId: event.aggregateId }).lean();
+  const next = applyEvent(current, event);
+  if (!next) return null;
+  await ShipmentReadModel.findOneAndUpdate({ aggregateId: event.aggregateId }, next, { upsert: true, new: true });
+  return next;
+}
+
+module.exports = { applyEvent, rebuildProjection, projectEvent };
