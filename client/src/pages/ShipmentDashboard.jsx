@@ -55,12 +55,17 @@ function ShipmentDashboard() {
   };
 
   const runCommand = async (action, payload) => {
-    if (!activeId) return;
+    if (!activeId || !state) return;
     try {
-      await sendCommand(activeId, action, payload);
+      await sendCommand(activeId, action, { ...payload, expectedVersion: state.version });
       load(activeId);
     } catch (err) {
-      setError(err.message);
+      if (err.status === 409) {
+        setError("This shipment changed since you loaded it — refreshed to the latest state, please retry.");
+        load(activeId);
+      } else {
+        setError(err.message);
+      }
     }
   };
 

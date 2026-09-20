@@ -22,7 +22,21 @@ async function append(aggregateId, eventType, payload, expectedVersion) {
     throw err;
   }
   const version = currentVersion + 1;
-  const event = await Event.create({ aggregateId, eventType, payload, version });
+  let event;
+  try {
+    event = await Event.create({ aggregateId, eventType, payload, version });
+  } catch (err) {
+    // The unique (aggregateId, version) index is the real guarantee: two
+    // requests can both pass the check above and still race to write the
+    // same version. Whichever loses that race hits a duplicate-key error
+    // here — surface it as the same 409 rather than a generic 500.
+    if (err.code === 11000) {
+      const conflictErr = new Error(`Version conflict: shipment "${aggregateId}" was updated concurrently, please retry`);
+      conflictErr.status = 409;
+      throw conflictErr;
+    }
+    throw err;
+  }
   const plain = event.toObject();
   emitter.emit("event", plain); // the projection worker is the one real subscriber
   return plain;

@@ -15,13 +15,24 @@ async function createShipment(aggregateId, payload) {
   return eventStore.append(aggregateId, "CONTAINER_CREATED", payload);
 }
 
+function requireExpectedVersion(payload) {
+  if (typeof payload.expectedVersion !== "number") {
+    const err = new Error("expectedVersion (number) is required");
+    err.status = 400;
+    throw err;
+  }
+  const { expectedVersion, ...eventPayload } = payload;
+  return { expectedVersion, eventPayload };
+}
+
 async function moveToShip(aggregateId, payload) {
   if (!payload.vessel) {
     const err = new Error("vessel is required");
     err.status = 400;
     throw err;
   }
-  return eventStore.append(aggregateId, "LOADED_ON_SHIP", payload);
+  const { expectedVersion, eventPayload } = requireExpectedVersion(payload);
+  return eventStore.append(aggregateId, "LOADED_ON_SHIP", eventPayload, expectedVersion);
 }
 
 async function recordTemperatureSpike(aggregateId, payload) {
@@ -30,7 +41,8 @@ async function recordTemperatureSpike(aggregateId, payload) {
     err.status = 400;
     throw err;
   }
-  return eventStore.append(aggregateId, "TEMPERATURE_SPIKE", payload);
+  const { expectedVersion, eventPayload } = requireExpectedVersion(payload);
+  return eventStore.append(aggregateId, "TEMPERATURE_SPIKE", eventPayload, expectedVersion);
 }
 
 async function markArrived(aggregateId, payload) {
@@ -39,7 +51,8 @@ async function markArrived(aggregateId, payload) {
     err.status = 400;
     throw err;
   }
-  return eventStore.append(aggregateId, "ARRIVED_AT_PORT", payload);
+  const { expectedVersion, eventPayload } = requireExpectedVersion(payload);
+  return eventStore.append(aggregateId, "ARRIVED_AT_PORT", eventPayload, expectedVersion);
 }
 
 module.exports = { createShipment, moveToShip, recordTemperatureSpike, markArrived };
