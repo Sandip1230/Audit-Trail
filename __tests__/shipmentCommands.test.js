@@ -1,0 +1,55 @@
+const shipmentCommands = require("../commands/shipmentCommands");
+
+describe("shipmentCommands validation and OCC enforcement", () => {
+  test("createShipment requires origin and destination", async () => {
+    await expect(shipmentCommands.createShipment("CNT-V1", {})).rejects.toMatchObject({ status: 400 });
+  });
+
+  test("createShipment rejects a duplicate aggregateId", async () => {
+    await shipmentCommands.createShipment("CNT-V2", { origin: "A", destination: "B" });
+    await expect(shipmentCommands.createShipment("CNT-V2", { origin: "A", destination: "B" })).rejects.toMatchObject({
+      status: 409,
+    });
+  });
+
+  test("moveToShip requires vessel", async () => {
+    await shipmentCommands.createShipment("CNT-V3", { origin: "A", destination: "B" });
+    await expect(shipmentCommands.moveToShip("CNT-V3", { expectedVersion: 1 })).rejects.toMatchObject({ status: 400 });
+  });
+
+  test("moveToShip requires expectedVersion", async () => {
+    await shipmentCommands.createShipment("CNT-V4", { origin: "A", destination: "B" });
+    await expect(shipmentCommands.moveToShip("CNT-V4", { vessel: "MSC Aurora" })).rejects.toMatchObject({
+      status: 400,
+    });
+  });
+
+  test("moveToShip rejects a stale expectedVersion", async () => {
+    await shipmentCommands.createShipment("CNT-V5", { origin: "A", destination: "B" });
+    await expect(
+      shipmentCommands.moveToShip("CNT-V5", { vessel: "MSC Aurora", expectedVersion: 0 })
+    ).rejects.toMatchObject({ status: 409 });
+  });
+
+  test("recordTemperatureSpike requires a numeric temperature", async () => {
+    await shipmentCommands.createShipment("CNT-V6", { origin: "A", destination: "B" });
+    await expect(
+      shipmentCommands.recordTemperatureSpike("CNT-V6", { temperature: "hot", expectedVersion: 1 })
+    ).rejects.toMatchObject({ status: 400 });
+  });
+
+  test("markArrived requires a port", async () => {
+    await shipmentCommands.createShipment("CNT-V7", { origin: "A", destination: "B" });
+    await expect(shipmentCommands.markArrived("CNT-V7", { expectedVersion: 1 })).rejects.toMatchObject({
+      status: 400,
+    });
+  });
+
+  test("a full valid command sequence appends events in order", async () => {
+    await shipmentCommands.createShipment("CNT-V8", { origin: "A", destination: "B" });
+    const moved = await shipmentCommands.moveToShip("CNT-V8", { vessel: "MSC Aurora", expectedVersion: 1 });
+    const arrived = await shipmentCommands.markArrived("CNT-V8", { port: "P", expectedVersion: 2 });
+    expect(moved.version).toBe(2);
+    expect(arrived.version).toBe(3);
+  });
+});
