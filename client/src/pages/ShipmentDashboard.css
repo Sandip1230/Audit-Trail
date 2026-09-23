@@ -95,6 +95,13 @@
   font-size: 13px;
 }
 
+.at-loading {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+  padding: 24px 0;
+}
+
 .at-state-card {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
@@ -163,3 +170,5 @@
   transition: border-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
 }
 .at-action-btn:hover { border-color: var(--accent); color: var(--accent); }
+.at-action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.at-action-btn:disabled:hover { border-color: var(--border-subtle); color: var(--text-primary); }

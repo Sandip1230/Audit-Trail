@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Logo from "../components/Logo";
 import Timeline from "../components/Timeline/Timeline";
 import StateScrubber from "../components/StateScrubber/StateScrubber";
+import SensorChart from "../components/SensorChart";
 import { fetchShipmentState, fetchShipmentEvents, fetchShipmentIds, createShipment, sendCommand, rebuildProjection } from "../services/api";
 import "./ShipmentDashboard.css";
 
@@ -15,6 +16,8 @@ function ShipmentDashboard() {
   const [state, setState] = useState(null);
   const [events, setEvents] = useState([]);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const loadIds = () => fetchShipmentIds().then(setIds).catch(() => {});
 
@@ -25,6 +28,7 @@ function ShipmentDashboard() {
   const load = async (id) => {
     setError("");
     setActiveId(id);
+    setLoading(true);
     try {
       const [stateData, eventsData] = await Promise.all([fetchShipmentState(id), fetchShipmentEvents(id)]);
       setState(stateData);
@@ -33,6 +37,8 @@ function ShipmentDashboard() {
       setState(null);
       setEvents([]);
       setError(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -55,17 +61,20 @@ function ShipmentDashboard() {
   };
 
   const runCommand = async (action, payload) => {
-    if (!activeId || !state) return;
+    if (!activeId || !state || submitting) return;
+    setSubmitting(true);
     try {
       await sendCommand(activeId, action, { ...payload, expectedVersion: state.version });
-      load(activeId);
+      await load(activeId);
     } catch (err) {
       if (err.status === 409) {
         setError("This shipment changed since you loaded it — refreshed to the latest state, please retry.");
-        load(activeId);
+        await load(activeId);
       } else {
         setError(err.message);
       }
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -121,6 +130,8 @@ function ShipmentDashboard() {
           {error && <div className="at-error">{error}</div>}
         </div>
 
+        {loading && !state && <div className="at-loading">Loading shipment…</div>}
+
         {state && (
           <div className="at-state-card">
             <div className="at-state-header">
@@ -135,11 +146,14 @@ function ShipmentDashboard() {
 
             <div className="at-section-label">Actions</div>
             <div className="at-actions">
-              <button className="at-action-btn" onClick={() => runCommand("move", { vessel: "MSC Aurora" })}>Load on Ship</button>
-              <button className="at-action-btn" onClick={() => runCommand("temperature", { temperature: 8.5 })}>Record Temp Spike</button>
-              <button className="at-action-btn" onClick={() => runCommand("arrive", { port: "Port of NY/NJ" })}>Mark Arrived</button>
-              <button className="at-action-btn" onClick={handleRebuild}>Rebuild Projection</button>
+              <button className="at-action-btn" disabled={submitting} onClick={() => runCommand("move", { vessel: "MSC Aurora" })}>Load on Ship</button>
+              <button className="at-action-btn" disabled={submitting} onClick={() => runCommand("temperature", { temperature: 8.5 })}>Record Temp Spike</button>
+              <button className="at-action-btn" disabled={submitting} onClick={() => runCommand("arrive", { port: "Port of NY/NJ" })}>Mark Arrived</button>
+              <button className="at-action-btn" disabled={submitting} onClick={handleRebuild}>Rebuild Projection</button>
             </div>
+
+            <div className="at-section-label">Sensor Readings</div>
+            <SensorChart temperatureLog={state.temperatureLog} />
 
             <div className="at-section-label">Rewind</div>
             <StateScrubber events={events} />
