@@ -32,9 +32,9 @@ describe("projectionEngine.applyEvent (pure reducer)", () => {
 
 describe("projectionEngine.rebuildProjection (reconstruction check)", () => {
   test("replaying a shipment's full history matches manually folding the same events", async () => {
-    await eventStore.append("CNT-2", "CONTAINER_CREATED", { origin: "A", destination: "B" });
-    await eventStore.append("CNT-2", "LOADED_ON_SHIP", { vessel: "MSC Aurora" });
-    await eventStore.append("CNT-2", "TEMPERATURE_SPIKE", { temperature: 6 });
+    await eventStore.append("CNT-2", "CONTAINER_CREATED", { origin: "A", destination: "B" }, undefined, "test-actor");
+    await eventStore.append("CNT-2", "LOADED_ON_SHIP", { vessel: "MSC Aurora" }, undefined, "test-actor");
+    await eventStore.append("CNT-2", "TEMPERATURE_SPIKE", { temperature: 6 }, undefined, "test-actor");
 
     const rebuilt = await projectionEngine.rebuildProjection("CNT-2");
     const events = await eventStore.getEvents("CNT-2");
@@ -49,7 +49,7 @@ describe("projectionEngine.rebuildProjection (reconstruction check)", () => {
   });
 
   test("persists the rebuilt state into the read model collection", async () => {
-    await eventStore.append("CNT-3", "CONTAINER_CREATED", { origin: "A", destination: "B" });
+    await eventStore.append("CNT-3", "CONTAINER_CREATED", { origin: "A", destination: "B" }, undefined, "test-actor");
     await projectionEngine.rebuildProjection("CNT-3");
     const stored = await ShipmentReadModel.findOne({ aggregateId: "CNT-3" }).lean();
     expect(stored).not.toBeNull();
@@ -63,8 +63,8 @@ describe("projectionEngine.rebuildProjection (reconstruction check)", () => {
 
 describe("projectionEngine.projectEvent (incremental, used by the worker)", () => {
   test("applying events one at a time produces the same end state as a full replay", async () => {
-    const created = await eventStore.append("CNT-4", "CONTAINER_CREATED", { origin: "A", destination: "B" });
-    const moved = await eventStore.append("CNT-4", "LOADED_ON_SHIP", { vessel: "MSC Aurora" });
+    const created = await eventStore.append("CNT-4", "CONTAINER_CREATED", { origin: "A", destination: "B" }, undefined, "test-actor");
+    const moved = await eventStore.append("CNT-4", "LOADED_ON_SHIP", { vessel: "MSC Aurora" }, undefined, "test-actor");
 
     await projectionEngine.projectEvent(created);
     await projectionEngine.projectEvent(moved);

@@ -30,6 +30,7 @@ function TimelineEvent({ event, isLast }) {
           <span className="tl-event__version">v{event.version}</span>
           <span className="tl-event__time">{formatTimestamp(event.timestamp)}</span>
         </div>
+        {event.actor && <div className="tl-event__actor">by {event.actor}</div>}
         {Object.keys(payload).length > 0 && (
           <div className="tl-event__payload">{JSON.stringify(payload, null, 2)}</div>
         )}

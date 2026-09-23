@@ -20,11 +20,11 @@ export async function fetchShipmentIds() {
   return handle(res);
 }
 
-export async function createShipment(aggregateId, origin, destination) {
+export async function createShipment(aggregateId, origin, destination, actor) {
   const res = await fetch(`${API_BASE_URL}/shipments`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ aggregateId, origin, destination }),
+    body: JSON.stringify({ aggregateId, origin, destination, actor }),
   });
   return handle(res);
 }

@@ -7,6 +7,7 @@ import { fetchShipmentState, fetchShipmentEvents, fetchShipmentIds, createShipme
 import "./ShipmentDashboard.css";
 
 const STATUS_LABEL = { created: "Created", on_ship: "On Ship", arrived: "Arrived" };
+const ACTOR_STORAGE_KEY = "audit-trail:actor";
 
 function ShipmentDashboard() {
   const [ids, setIds] = useState([]);
@@ -18,12 +19,29 @@ function ShipmentDashboard() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [actor, setActor] = useState(() => {
+    try {
+      return localStorage.getItem(ACTOR_STORAGE_KEY) || "";
+    } catch {
+      return "";
+    }
+  });
 
   const loadIds = () => fetchShipmentIds().then(setIds).catch(() => {});
 
   useEffect(() => {
     loadIds();
   }, []);
+
+  const handleActorChange = (e) => {
+    const value = e.target.value;
+    setActor(value);
+    try {
+      localStorage.setItem(ACTOR_STORAGE_KEY, value);
+    } catch {
+      // private browsing or storage disabled — actor just won't persist across reloads
+    }
+  };
 
   const load = async (id) => {
     setError("");
@@ -48,9 +66,9 @@ function ShipmentDashboard() {
   };
 
   const handleCreate = async () => {
-    if (!newId.trim()) return;
+    if (!newId.trim() || !actor.trim()) return;
     try {
-      await createShipment(newId.trim(), "Rotterdam", "New York");
+      await createShipment(newId.trim(), "Rotterdam", "New York", actor.trim());
       const id = newId.trim();
       setNewId("");
       loadIds();
@@ -61,10 +79,10 @@ function ShipmentDashboard() {
   };
 
   const runCommand = async (action, payload) => {
-    if (!activeId || !state || submitting) return;
+    if (!activeId || !state || !actor.trim() || submitting) return;
     setSubmitting(true);
     try {
-      await sendCommand(activeId, action, { ...payload, expectedVersion: state.version });
+      await sendCommand(activeId, action, { ...payload, expectedVersion: state.version, actor: actor.trim() });
       await load(activeId);
     } catch (err) {
       if (err.status === 409) {
@@ -94,6 +112,16 @@ function ShipmentDashboard() {
         <Logo size={32} />
         <span className="at-brand-text">Audit Trail</span>
         <span className="at-brand-sub">event-sourced ledger</span>
+        <div className="at-actor-field">
+          <label htmlFor="actor-input">Acting as</label>
+          <input
+            id="actor-input"
+            className="at-actor-input"
+            value={actor}
+            onChange={handleActorChange}
+            placeholder="Your name"
+          />
+        </div>
       </header>
 
       <main className="at-main">
@@ -124,9 +152,10 @@ function ShipmentDashboard() {
               onChange={(e) => setNewId(e.target.value)}
               placeholder="New shipment ID to create"
             />
-            <button onClick={handleCreate} className="at-btn at-btn--dark">Create Shipment</button>
+            <button onClick={handleCreate} disabled={!actor.trim()} className="at-btn at-btn--dark">Create Shipment</button>
           </div>
 
+          {!actor.trim() && <div className="at-hint">Enter your name above ("Acting as") to create shipments or record events.</div>}
           {error && <div className="at-error">{error}</div>}
         </div>
 
@@ -146,9 +175,9 @@ function ShipmentDashboard() {
 
             <div className="at-section-label">Actions</div>
             <div className="at-actions">
-              <button className="at-action-btn" disabled={submitting} onClick={() => runCommand("move", { vessel: "MSC Aurora" })}>Load on Ship</button>
-              <button className="at-action-btn" disabled={submitting} onClick={() => runCommand("temperature", { temperature: 8.5 })}>Record Temp Spike</button>
-              <button className="at-action-btn" disabled={submitting} onClick={() => runCommand("arrive", { port: "Port of NY/NJ" })}>Mark Arrived</button>
+              <button className="at-action-btn" disabled={submitting || !actor.trim()} onClick={() => runCommand("move", { vessel: "MSC Aurora" })}>Load on Ship</button>
+              <button className="at-action-btn" disabled={submitting || !actor.trim()} onClick={() => runCommand("temperature", { temperature: 8.5 })}>Record Temp Spike</button>
+              <button className="at-action-btn" disabled={submitting || !actor.trim()} onClick={() => runCommand("arrive", { port: "Port of NY/NJ" })}>Mark Arrived</button>
               <button className="at-action-btn" disabled={submitting} onClick={handleRebuild}>Rebuild Projection</button>
             </div>
 

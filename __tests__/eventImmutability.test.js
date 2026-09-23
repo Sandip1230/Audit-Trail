@@ -6,6 +6,7 @@ async function seedEvent(overrides = {}) {
     eventType: "CONTAINER_CREATED",
     payload: { origin: "Rotterdam", destination: "New York" },
     version: 1,
+    actor: "test-user",
     ...overrides,
   });
 }
@@ -41,5 +42,11 @@ describe("Event store immutability audit", () => {
     await seedEvent();
     const second = await seedEvent({ eventType: "LOADED_ON_SHIP", payload: { vessel: "MSC Aurora" }, version: 2 });
     expect(second.version).toBe(2);
+  });
+
+  test("actor is required at the schema level", async () => {
+    await expect(
+      Event.create({ aggregateId: "CNT-TEST-2", eventType: "CONTAINER_CREATED", payload: {}, version: 1 })
+    ).rejects.toThrow();
   });
 });

@@ -6,6 +6,9 @@ const eventSchema = new mongoose.Schema({
   payload: { type: mongoose.Schema.Types.Mixed, default: {} },
   timestamp: { type: Date, default: Date.now },
   version: { type: Number, required: true },
+  // Who caused this event — not real authentication, just an identifier
+  // the UI asks for, so the audit trail can say who did what.
+  actor: { type: String, required: true },
 });
 
 eventSchema.index({ aggregateId: 1, version: 1 }, { unique: true });

@@ -12,7 +12,7 @@ async function getLatestVersion(aggregateId) {
   return last ? last.version : 0;
 }
 
-async function append(aggregateId, eventType, payload, expectedVersion) {
+async function append(aggregateId, eventType, payload, expectedVersion, actor) {
   const currentVersion = await getLatestVersion(aggregateId);
   if (expectedVersion !== undefined && expectedVersion !== currentVersion) {
     const err = new Error(
@@ -24,7 +24,7 @@ async function append(aggregateId, eventType, payload, expectedVersion) {
   const version = currentVersion + 1;
   let event;
   try {
-    event = await Event.create({ aggregateId, eventType, payload, version });
+    event = await Event.create({ aggregateId, eventType, payload, version, actor });
   } catch (err) {
     // The unique (aggregateId, version) index is the real guarantee: two
     // requests can both pass the check above and still race to write the
