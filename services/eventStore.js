@@ -46,4 +46,8 @@ async function listAggregateIds() {
   return Event.distinct("aggregateId");
 }
 
-module.exports = { getEvents, getLatestVersion, append, listAggregateIds, emitter };
+async function listAggregateIdsByActor(actor) {
+  return Event.distinct("aggregateId", { actor });
+}
+
+module.exports = { getEvents, getLatestVersion, append, listAggregateIds, listAggregateIdsByActor, emitter };

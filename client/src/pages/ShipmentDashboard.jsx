@@ -3,7 +3,7 @@ import Logo from "../components/Logo";
 import Timeline from "../components/Timeline/Timeline";
 import StateScrubber from "../components/StateScrubber/StateScrubber";
 import SensorChart from "../components/SensorChart";
-import { fetchShipmentState, fetchShipmentEvents, fetchShipmentIds, createShipment, sendCommand, rebuildProjection } from "../services/api";
+import { fetchShipmentState, fetchShipmentEvents, fetchShipmentIds, fetchShipmentsByActor, createShipment, sendCommand, rebuildProjection } from "../services/api";
 import "./ShipmentDashboard.css";
 
 const STATUS_LABEL = { created: "Created", on_ship: "On Ship", arrived: "Arrived" };
@@ -27,11 +27,33 @@ function ShipmentDashboard() {
     }
   });
 
+  const [myShipments, setMyShipments] = useState([]);
+
   const loadIds = () => fetchShipmentIds().then(setIds).catch(() => {});
 
   useEffect(() => {
     loadIds();
   }, []);
+
+  const refreshMyShipments = (forActor) => {
+    const trimmed = (forActor ?? actor).trim();
+    if (!trimmed) {
+      setMyShipments([]);
+      return;
+    }
+    fetchShipmentsByActor(trimmed).then(setMyShipments).catch(() => {});
+  };
+
+  // Debounced so typing a name doesn't fire a request per keystroke.
+  useEffect(() => {
+    const trimmed = actor.trim();
+    if (!trimmed) {
+      setMyShipments([]);
+      return;
+    }
+    const timeout = setTimeout(() => refreshMyShipments(trimmed), 400);
+    return () => clearTimeout(timeout);
+  }, [actor]);
 
   const handleActorChange = (e) => {
     const value = e.target.value;
@@ -72,6 +94,7 @@ function ShipmentDashboard() {
       const id = newId.trim();
       setNewId("");
       loadIds();
+      refreshMyShipments();
       load(id);
     } catch (err) {
       setError(err.message);
@@ -84,6 +107,7 @@ function ShipmentDashboard() {
     try {
       await sendCommand(activeId, action, { ...payload, expectedVersion: state.version, actor: actor.trim() });
       await load(activeId);
+      refreshMyShipments();
     } catch (err) {
       if (err.status === 409) {
         setError("This shipment changed since you loaded it — refreshed to the latest state, please retry.");
@@ -158,6 +182,24 @@ function ShipmentDashboard() {
           {!actor.trim() && <div className="at-hint">Enter your name above ("Acting as") to create shipments or record events.</div>}
           {error && <div className="at-error">{error}</div>}
         </div>
+
+        {actor.trim() && (
+          <div className="at-activity-card">
+            <div className="at-section-label">Your Shipments</div>
+            {myShipments.length === 0 ? (
+              <div className="at-hint">No shipments recorded under "{actor.trim()}" yet.</div>
+            ) : (
+              <div className="at-activity-list">
+                {myShipments.map((s) => (
+                  <button key={s.aggregateId} className="at-activity-item" onClick={() => load(s.aggregateId)}>
+                    <span className="at-activity-item__id">{s.aggregateId}</span>
+                    <span className={`at-status-badge at-status-badge--${s.status}`}>{STATUS_LABEL[s.status] || s.status}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {loading && !state && <div className="at-loading">Loading shipment…</div>}
 

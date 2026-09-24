@@ -20,6 +20,11 @@ export async function fetchShipmentIds() {
   return handle(res);
 }
 
+export async function fetchShipmentsByActor(actor) {
+  const res = await fetch(`${API_BASE_URL}/shipments/by-actor/${encodeURIComponent(actor)}`);
+  return handle(res);
+}
+
 export async function createShipment(aggregateId, origin, destination, actor) {
   const res = await fetch(`${API_BASE_URL}/shipments`, {
     method: "POST",

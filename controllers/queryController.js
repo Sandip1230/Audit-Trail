@@ -17,6 +17,13 @@ async function listIds(req, res) {
   res.json(ids);
 }
 
+async function listByActor(req, res) {
+  const actor = req.params.actor.trim();
+  if (!actor) return res.status(400).json({ error: "actor is required" });
+  const shipments = await shipmentQueries.listShipmentsByActor(actor);
+  res.json(shipments);
+}
+
 const { rebuildProjection } = require("../services/projectionEngine");
 
 async function rebuild(req, res) {
@@ -25,4 +32,4 @@ async function rebuild(req, res) {
   res.json(state);
 }
 
-module.exports = { getState, getEvents, listIds, rebuild };
+module.exports = { getState, getEvents, listIds, listByActor, rebuild };

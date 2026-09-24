@@ -9,6 +9,11 @@ let mongod;
 beforeAll(async () => {
   mongod = await MongoMemoryServer.create();
   await mongoose.connect(mongod.getUri());
+  // mongoose builds indexes in the background after connecting — without
+  // waiting for them, a test can insert before a unique index actually
+  // exists yet and get a false pass. Model.init() resolves once a given
+  // model's indexes are built.
+  await Promise.all(mongoose.modelNames().map((name) => mongoose.model(name).init()));
 }, 300000);
 
 afterEach(async () => {

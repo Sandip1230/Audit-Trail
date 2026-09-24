@@ -16,4 +16,14 @@ async function listShipmentIds() {
   return eventStore.listAggregateIds();
 }
 
-module.exports = { getShipmentState, getShipmentEvents, listShipmentIds };
+// Shipments this actor has recorded at least one event on — a "my
+// activity" view, not filtered by who currently owns/holds the shipment.
+async function listShipmentsByActor(actor) {
+  const ids = await eventStore.listAggregateIdsByActor(actor);
+  if (ids.length === 0) return [];
+  return ShipmentReadModel.find({ aggregateId: { $in: ids } })
+    .select("aggregateId status origin destination -_id")
+    .lean();
+}
+
+module.exports = { getShipmentState, getShipmentEvents, listShipmentIds, listShipmentsByActor };
