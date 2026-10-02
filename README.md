@@ -4,6 +4,7 @@
 Traditional CRUD systems overwrite state — update a shipment's location and the previous value is gone. In regulated industries (logistics, finance), that's unacceptable: you need an immutable, chronological record of *every* event that led to the current state. Audit Trail solves this with true event sourcing — nothing is ever updated or deleted, only appended.
 
 ## 🚀 Use Case
+
 A logistics manager looks up a shipping container. Instead of querying a "current state" document, the backend replays that container's full event history (`CONTAINER_CREATED → LOADED_ON_SHIP → TEMPERATURE_SPIKE → ARRIVED_AT_PORT`) and folds it into current state. If a dispute arises about when a temperature spike occurred — or who recorded it — the full immutable, attributed timeline is right there.
 
 ## ✅ Implemented So Far
