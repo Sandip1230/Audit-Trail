@@ -28,6 +28,7 @@ function ShipmentDashboard() {
   });
 
   const [myShipments, setMyShipments] = useState([]);
+  const [reportGeneratedAt, setReportGeneratedAt] = useState(null);
 
   const loadIds = () => fetchShipmentIds().then(setIds).catch(() => {});
 
@@ -130,9 +131,23 @@ function ShipmentDashboard() {
     }
   };
 
+  const handleExportReport = () => {
+    if (!state) return;
+    setReportGeneratedAt(new Date());
+    const originalTitle = document.title;
+    document.title = `Audit-Report-${state.aggregateId}`;
+    const restoreTitle = () => {
+      document.title = originalTitle;
+      window.removeEventListener("afterprint", restoreTitle);
+    };
+    window.addEventListener("afterprint", restoreTitle);
+    // Let the new title/report header actually render before the print dialog opens.
+    requestAnimationFrame(() => window.print());
+  };
+
   return (
     <div className="at-shell">
-      <header className="at-header">
+      <header className="at-header at-no-print">
         <Logo size={32} />
         <span className="at-brand-text">Audit Trail</span>
         <span className="at-brand-sub">event-sourced ledger</span>
@@ -149,7 +164,7 @@ function ShipmentDashboard() {
       </header>
 
       <main className="at-main">
-        <div className="at-search-card">
+        <div className="at-search-card at-no-print">
           <h1>Look up a shipment</h1>
           <p>Enter a shipment ID to reconstruct its current state from the event log.</p>
 
@@ -184,7 +199,7 @@ function ShipmentDashboard() {
         </div>
 
         {actor.trim() && (
-          <div className="at-activity-card">
+          <div className="at-activity-card at-no-print">
             <div className="at-section-label">Your Shipments</div>
             {myShipments.length === 0 ? (
               <div className="at-hint">No shipments recorded under "{actor.trim()}" yet.</div>
@@ -201,10 +216,22 @@ function ShipmentDashboard() {
           </div>
         )}
 
-        {loading && !state && <div className="at-loading">Loading shipment…</div>}
+        {loading && !state && <div className="at-loading at-no-print">Loading shipment…</div>}
 
         {state && (
           <div className="at-state-card">
+            <div className="at-print-header">
+              <div className="at-print-title">Audit Trail — Shipment Report</div>
+              <div className="at-print-meta">
+                Generated {reportGeneratedAt ? reportGeneratedAt.toLocaleString() : ""}
+                {actor.trim() && ` by ${actor.trim()}`}
+              </div>
+              <p className="at-print-note">
+                Reconstructed from an append-only, immutable event log — every entry below was recorded in order and
+                cannot be altered or deleted after the fact.
+              </p>
+            </div>
+
             <div className="at-state-header">
               <span className="at-state-id">{state.aggregateId}</span>
               <span className={`at-status-badge at-status-badge--${state.status}`}>{STATUS_LABEL[state.status] || state.status}</span>
@@ -215,19 +242,22 @@ function ShipmentDashboard() {
               {state.lastTemperature != null && ` · last temp ${state.lastTemperature}°C`}
             </div>
 
-            <div className="at-section-label">Actions</div>
-            <div className="at-actions">
+            <div className="at-section-label at-no-print">Actions</div>
+            <div className="at-actions at-no-print">
               <button className="at-action-btn" disabled={submitting || !actor.trim()} onClick={() => runCommand("move", { vessel: "MSC Aurora" })}>Load on Ship</button>
               <button className="at-action-btn" disabled={submitting || !actor.trim()} onClick={() => runCommand("temperature", { temperature: 8.5 })}>Record Temp Spike</button>
               <button className="at-action-btn" disabled={submitting || !actor.trim()} onClick={() => runCommand("arrive", { port: "Port of NY/NJ" })}>Mark Arrived</button>
               <button className="at-action-btn" disabled={submitting} onClick={handleRebuild}>Rebuild Projection</button>
+              <button className="at-action-btn" onClick={handleExportReport}>Export Audit Report</button>
             </div>
 
             <div className="at-section-label">Sensor Readings</div>
             <SensorChart temperatureLog={state.temperatureLog} />
 
-            <div className="at-section-label">Rewind</div>
-            <StateScrubber key={activeId} events={events} />
+            <div className="at-section-label at-no-print">Rewind</div>
+            <div className="at-no-print">
+              <StateScrubber key={activeId} events={events} />
+            </div>
 
             <div className="at-section-label">Event History</div>
             <Timeline events={events} />

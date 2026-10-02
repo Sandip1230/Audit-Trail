@@ -12,6 +12,10 @@
 }
 .tl-event:last-child { padding-bottom: 0; }
 
+@media print {
+  .tl-event { break-inside: avoid; }
+}
+
 .tl-event__rail {
   display: flex;
   flex-direction: column;
