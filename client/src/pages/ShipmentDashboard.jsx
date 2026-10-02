@@ -227,7 +227,7 @@ function ShipmentDashboard() {
             <SensorChart temperatureLog={state.temperatureLog} />
 
             <div className="at-section-label">Rewind</div>
-            <StateScrubber events={events} />
+            <StateScrubber key={activeId} events={events} />
 
             <div className="at-section-label">Event History</div>
             <Timeline events={events} />
