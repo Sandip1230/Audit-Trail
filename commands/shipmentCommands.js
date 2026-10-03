@@ -21,6 +21,14 @@ function requireExpectedVersion(payload) {
 }
 
 async function createShipment(aggregateId, payload) {
+  // Fast-path rejection for the common (non-racing) case — a clearer error
+  // than the generic version-conflict message below, and avoids doing
+  // validation work for an obviously-duplicate request. This check alone
+  // is NOT the safety guarantee: two concurrent creates can both read 0
+  // here before either has written. expectedVersion: 0 passed to append()
+  // below is what actually closes that race — append re-reads the version
+  // itself right before writing, and the unique index backstops even a
+  // true photo-finish where both reads land before either write.
   const existing = await eventStore.getLatestVersion(aggregateId);
   if (existing > 0) {
     const err = new Error(`Shipment "${aggregateId}" already exists`);
@@ -34,7 +42,7 @@ async function createShipment(aggregateId, payload) {
   }
   const actor = requireActor(payload);
   const { actor: _actor, ...eventPayload } = payload;
-  return eventStore.append(aggregateId, "CONTAINER_CREATED", eventPayload, undefined, actor);
+  return eventStore.append(aggregateId, "CONTAINER_CREATED", eventPayload, 0, actor);
 }
 
 async function moveToShip(aggregateId, payload) {

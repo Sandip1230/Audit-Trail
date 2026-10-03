@@ -1,4 +1,5 @@
 const shipmentCommands = require("../commands/shipmentCommands");
+const eventStore = require("../services/eventStore");
 
 const ACTOR = "test-user";
 
@@ -18,6 +19,25 @@ describe("shipmentCommands validation and OCC enforcement", () => {
     await expect(
       shipmentCommands.createShipment("CNT-V2", { origin: "A", destination: "B", actor: ACTOR })
     ).rejects.toMatchObject({ status: 409 });
+  });
+
+  test("rejects a true concurrent double-create for the same new aggregateId", async () => {
+    // Both calls start before either has written anything — simulates two
+    // requests racing past the pre-check's getLatestVersion()=0 read at the
+    // same time. Without expectedVersion: 0 flowing through to
+    // eventStore.append, both could succeed and leave two CONTAINER_CREATED
+    // events (at different versions, so the unique index wouldn't catch it).
+    const results = await Promise.allSettled([
+      shipmentCommands.createShipment("CNT-RACE-1", { origin: "A", destination: "B", actor: ACTOR }),
+      shipmentCommands.createShipment("CNT-RACE-1", { origin: "A", destination: "B", actor: ACTOR }),
+    ]);
+    const statuses = results.map((r) => (r.status === "fulfilled" ? "ok" : r.reason.status));
+    expect(statuses.filter((s) => s === "ok")).toHaveLength(1);
+    expect(statuses.filter((s) => s === 409)).toHaveLength(1);
+
+    const events = await eventStore.getEvents("CNT-RACE-1");
+    expect(events).toHaveLength(1);
+    expect(events[0].version).toBe(1);
   });
 
   test("moveToShip requires vessel", async () => {
