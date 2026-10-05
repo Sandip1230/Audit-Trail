@@ -1,4 +1,6 @@
+const asyncHandler = require("../middleware/asyncHandler");
 const shipmentQueries = require("../queries/shipmentQueries");
+const { rebuildProjection } = require("../services/projectionEngine");
 
 async function getState(req, res) {
   const state = await shipmentQueries.getShipmentState(req.params.id);
@@ -24,12 +26,16 @@ async function listByActor(req, res) {
   res.json(shipments);
 }
 
-const { rebuildProjection } = require("../services/projectionEngine");
-
 async function rebuild(req, res) {
   const state = await rebuildProjection(req.params.id);
   if (!state) return res.status(404).json({ error: "Shipment not found" });
   res.json(state);
 }
 
-module.exports = { getState, getEvents, listIds, listByActor, rebuild };
+module.exports = {
+  getState: asyncHandler(getState),
+  getEvents: asyncHandler(getEvents),
+  listIds: asyncHandler(listIds),
+  listByActor: asyncHandler(listByActor),
+  rebuild: asyncHandler(rebuild),
+};
