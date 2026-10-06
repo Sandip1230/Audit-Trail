@@ -3,7 +3,8 @@ import Logo from "../components/Logo";
 import Timeline from "../components/Timeline/Timeline";
 import StateScrubber from "../components/StateScrubber/StateScrubber";
 import SensorChart from "../components/SensorChart";
-import { fetchShipmentState, fetchShipmentEvents, fetchShipmentIds, fetchShipmentsByActor, createShipment, sendCommand, rebuildProjection } from "../services/api";
+import AlertsPanel from "../components/AlertsPanel";
+import { fetchShipmentState, fetchShipmentEvents, fetchShipmentIds, fetchShipmentsByActor, fetchAlerts, createShipment, sendCommand, rebuildProjection } from "../services/api";
 import "./ShipmentDashboard.css";
 
 const STATUS_LABEL = { created: "Created", on_ship: "On Ship", arrived: "Arrived" };
@@ -29,11 +30,14 @@ function ShipmentDashboard() {
 
   const [myShipments, setMyShipments] = useState([]);
   const [reportGeneratedAt, setReportGeneratedAt] = useState(null);
+  const [alerts, setAlerts] = useState([]);
 
   const loadIds = () => fetchShipmentIds().then(setIds).catch(() => {});
+  const refreshAlerts = () => fetchAlerts().then(setAlerts).catch(() => {});
 
   useEffect(() => {
     loadIds();
+    refreshAlerts();
   }, []);
 
   const refreshMyShipments = (forActor) => {
@@ -96,6 +100,7 @@ function ShipmentDashboard() {
       setNewId("");
       loadIds();
       refreshMyShipments();
+      refreshAlerts();
       load(id);
     } catch (err) {
       setError(err.message);
@@ -109,6 +114,7 @@ function ShipmentDashboard() {
       await sendCommand(activeId, action, { ...payload, expectedVersion: state.version, actor: actor.trim() });
       await load(activeId);
       refreshMyShipments();
+      refreshAlerts();
     } catch (err) {
       if (err.status === 409) {
         setError("This shipment changed since you loaded it — refreshed to the latest state, please retry.");
@@ -196,6 +202,10 @@ function ShipmentDashboard() {
 
           {!actor.trim() && <div className="at-hint">Enter your name above ("Acting as") to create shipments or record events.</div>}
           {error && <div className="at-error">{error}</div>}
+        </div>
+
+        <div className="at-no-print">
+          <AlertsPanel alerts={alerts} onSelect={load} />
         </div>
 
         {actor.trim() && (

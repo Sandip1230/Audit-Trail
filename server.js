@@ -4,6 +4,7 @@ const cors = require("cors");
 const connectDB = require("./config/db");
 const commandRoutes = require("./routes/command.routes");
 const queryRoutes = require("./routes/query.routes");
+const alertRoutes = require("./routes/alert.routes");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 const { startProjectionWorker } = require("./workers/projectionWorker");
 
@@ -21,6 +22,7 @@ app.get("/health", (req, res) => res.json({ ok: true, uptime: process.uptime() }
 // endpoints that happen to live in one file.
 app.use("/api/shipments", commandRoutes);
 app.use("/api/shipments", queryRoutes);
+app.use("/api/alerts", alertRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

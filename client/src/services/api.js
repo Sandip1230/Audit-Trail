@@ -52,3 +52,8 @@ export async function rebuildProjection(id) {
   const res = await fetch(`${API_BASE_URL}/shipments/${id}/rebuild-projection`, { method: "POST" });
   return handle(res);
 }
+
+export async function fetchAlerts() {
+  const res = await fetch(`${API_BASE_URL}/alerts`);
+  return handle(res);
+}
