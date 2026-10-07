@@ -26,6 +26,11 @@ async function listByActor(req, res) {
   res.json(shipments);
 }
 
+async function listFleet(req, res) {
+  const shipments = await shipmentQueries.listFleet();
+  res.json(shipments);
+}
+
 async function rebuild(req, res) {
   const state = await rebuildProjection(req.params.id);
   if (!state) return res.status(404).json({ error: "Shipment not found" });
@@ -37,5 +42,6 @@ module.exports = {
   getEvents: asyncHandler(getEvents),
   listIds: asyncHandler(listIds),
   listByActor: asyncHandler(listByActor),
+  listFleet: asyncHandler(listFleet),
   rebuild: asyncHandler(rebuild),
 };

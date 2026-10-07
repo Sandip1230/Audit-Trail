@@ -10,7 +10,14 @@ function formatTimestamp(ts) {
 
 function StateScrubber({ events }) {
   const [index, setIndex] = useState(events.length - 1);
-  const stateAt = useMemo(() => foldUpTo(events, index), [events, index]);
+  // Remounting on shipment switch (via a `key` in the parent) only resets
+  // this at the moment of remount — if `events` changes again afterward
+  // (e.g. the real data for a newly-loaded shipment arriving after an
+  // initial render with the previous shipment's stale, longer array),
+  // a raw `index` can still point past the end of the current array.
+  // Clamping on every render makes this safe regardless of that timing.
+  const safeIndex = Math.min(index, events.length - 1);
+  const stateAt = useMemo(() => foldUpTo(events, safeIndex), [events, safeIndex]);
 
   if (events.length === 0) return null;
 
@@ -18,14 +25,14 @@ function StateScrubber({ events }) {
     <div className="scrubber">
       <div className="scrubber__header">
         <span className="scrubber__label">Rewind time</span>
-        <span className="scrubber__time">{formatTimestamp(events[index].timestamp)}</span>
+        <span className="scrubber__time">{formatTimestamp(events[safeIndex].timestamp)}</span>
       </div>
 
       <input
         type="range"
         min={0}
         max={events.length - 1}
-        value={index}
+        value={safeIndex}
         onChange={(e) => setIndex(Number(e.target.value))}
         className="scrubber__range"
       />
@@ -41,7 +48,7 @@ function StateScrubber({ events }) {
         </div>
       )}
 
-      <div className="scrubber__hint">Showing state as of event v{events[index].version} of {events.length}</div>
+      <div className="scrubber__hint">Showing state as of event v{events[safeIndex].version} of {events.length}</div>
     </div>
   );
 }

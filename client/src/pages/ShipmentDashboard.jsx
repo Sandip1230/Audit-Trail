@@ -4,7 +4,8 @@ import Timeline from "../components/Timeline/Timeline";
 import StateScrubber from "../components/StateScrubber/StateScrubber";
 import SensorChart from "../components/SensorChart";
 import AlertsPanel from "../components/AlertsPanel";
-import { fetchShipmentState, fetchShipmentEvents, fetchShipmentIds, fetchShipmentsByActor, fetchAlerts, createShipment, sendCommand, rebuildProjection } from "../services/api";
+import FleetOverview from "../components/FleetOverview";
+import { fetchShipmentState, fetchShipmentEvents, fetchShipmentIds, fetchShipmentsByActor, fetchAlerts, fetchFleet, createShipment, sendCommand, rebuildProjection } from "../services/api";
 import "./ShipmentDashboard.css";
 
 const STATUS_LABEL = { created: "Created", on_ship: "On Ship", arrived: "Arrived" };
@@ -31,13 +32,16 @@ function ShipmentDashboard() {
   const [myShipments, setMyShipments] = useState([]);
   const [reportGeneratedAt, setReportGeneratedAt] = useState(null);
   const [alerts, setAlerts] = useState([]);
+  const [fleet, setFleet] = useState([]);
 
   const loadIds = () => fetchShipmentIds().then(setIds).catch(() => {});
   const refreshAlerts = () => fetchAlerts().then(setAlerts).catch(() => {});
+  const refreshFleet = () => fetchFleet().then(setFleet).catch(() => {});
 
   useEffect(() => {
     loadIds();
     refreshAlerts();
+    refreshFleet();
   }, []);
 
   const refreshMyShipments = (forActor) => {
@@ -101,6 +105,7 @@ function ShipmentDashboard() {
       loadIds();
       refreshMyShipments();
       refreshAlerts();
+      refreshFleet();
       load(id);
     } catch (err) {
       setError(err.message);
@@ -115,6 +120,7 @@ function ShipmentDashboard() {
       await load(activeId);
       refreshMyShipments();
       refreshAlerts();
+      refreshFleet();
     } catch (err) {
       if (err.status === 409) {
         setError("This shipment changed since you loaded it — refreshed to the latest state, please retry.");
@@ -206,6 +212,7 @@ function ShipmentDashboard() {
 
         <div className="at-no-print">
           <AlertsPanel alerts={alerts} onSelect={load} />
+          <FleetOverview fleet={fleet} onSelect={load} />
         </div>
 
         {actor.trim() && (

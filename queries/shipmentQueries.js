@@ -26,4 +26,11 @@ async function listShipmentsByActor(actor) {
     .lean();
 }
 
-module.exports = { getShipmentState, getShipmentEvents, listShipmentIds, listShipmentsByActor };
+// Every shipment's current state, for a fleet-wide overview rather than
+// one-at-a-time lookup. Same read-model data as getShipmentState, just
+// unfiltered.
+async function listFleet() {
+  return ShipmentReadModel.find().select("-_id -__v").sort({ updatedAt: -1 }).lean();
+}
+
+module.exports = { getShipmentState, getShipmentEvents, listShipmentIds, listShipmentsByActor, listFleet };

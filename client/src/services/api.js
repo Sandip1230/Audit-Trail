@@ -57,3 +57,8 @@ export async function fetchAlerts() {
   const res = await fetch(`${API_BASE_URL}/alerts`);
   return handle(res);
 }
+
+export async function fetchFleet() {
+  const res = await fetch(`${API_BASE_URL}/shipments/fleet`);
+  return handle(res);
+}

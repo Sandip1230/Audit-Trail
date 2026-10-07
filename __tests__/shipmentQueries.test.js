@@ -34,3 +34,29 @@ describe("shipmentQueries.listShipmentsByActor", () => {
     expect(shipments[0]).toMatchObject({ aggregateId: "CNT-Q4", status: "created", origin: "A", destination: "B" });
   });
 });
+
+describe("shipmentQueries.listFleet", () => {
+  test("returns every shipment regardless of actor", async () => {
+    await shipmentCommands.createShipment("CNT-FLEET-1", { origin: "A", destination: "B", actor: "alice" });
+    await shipmentCommands.createShipment("CNT-FLEET-2", { origin: "A", destination: "B", actor: "bob" });
+    await rebuildProjection("CNT-FLEET-1");
+    await rebuildProjection("CNT-FLEET-2");
+
+    const fleet = await shipmentQueries.listFleet();
+    const ids = fleet.map((s) => s.aggregateId);
+    expect(ids).toEqual(expect.arrayContaining(["CNT-FLEET-1", "CNT-FLEET-2"]));
+  });
+
+  test("returns full state summaries, not just IDs", async () => {
+    await shipmentCommands.createShipment("CNT-FLEET-3", { origin: "Rotterdam", destination: "NY", actor: "alice" });
+    await rebuildProjection("CNT-FLEET-3");
+
+    const fleet = await shipmentQueries.listFleet();
+    const entry = fleet.find((s) => s.aggregateId === "CNT-FLEET-3");
+    expect(entry).toMatchObject({ status: "created", origin: "Rotterdam", destination: "NY", version: 1 });
+  });
+
+  test("returns an empty array when no shipments exist", async () => {
+    expect(await shipmentQueries.listFleet()).toEqual([]);
+  });
+});

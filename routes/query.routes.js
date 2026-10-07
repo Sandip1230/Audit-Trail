@@ -1,9 +1,10 @@
 const express = require("express");
-const { getState, getEvents, listIds, listByActor, rebuild } = require("../controllers/queryController");
+const { getState, getEvents, listIds, listByActor, listFleet, rebuild } = require("../controllers/queryController");
 
 const router = express.Router();
 
 router.get("/", listIds);
+router.get("/fleet", listFleet);
 router.get("/by-actor/:actor", listByActor);
 router.get("/:id", getState);
 router.get("/:id/events", getEvents);
