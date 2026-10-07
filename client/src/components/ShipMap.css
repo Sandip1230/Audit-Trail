@@ -1,0 +1,20 @@
+.at-map-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: 20px 26px 24px;
+  margin-bottom: 24px;
+}
+
+.at-map-container {
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+}
+
+.at-map-container .leaflet-popup-content {
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.5;
+}

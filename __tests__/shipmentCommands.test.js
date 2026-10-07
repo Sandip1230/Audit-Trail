@@ -82,6 +82,25 @@ describe("shipmentCommands validation and OCC enforcement", () => {
     });
   });
 
+  test("updateLocation requires numeric lat and lng", async () => {
+    await shipmentCommands.createShipment("CNT-V9", { origin: "A", destination: "B", actor: ACTOR });
+    await expect(
+      shipmentCommands.updateLocation("CNT-V9", { lat: "51.9", lng: 4.47, expectedVersion: 1, actor: ACTOR })
+    ).rejects.toMatchObject({ status: 400 });
+  });
+
+  test("updateLocation records lat/lng and is reflected in the next version", async () => {
+    await shipmentCommands.createShipment("CNT-V10", { origin: "A", destination: "B", actor: ACTOR });
+    const event = await shipmentCommands.updateLocation("CNT-V10", {
+      lat: 51.9225,
+      lng: 4.47917,
+      expectedVersion: 1,
+      actor: ACTOR,
+    });
+    expect(event.version).toBe(2);
+    expect(event.payload).toMatchObject({ lat: 51.9225, lng: 4.47917 });
+  });
+
   test("a full valid command sequence appends events in order and records the actor", async () => {
     await shipmentCommands.createShipment("CNT-V8", { origin: "A", destination: "B", actor: "alice" });
     const moved = await shipmentCommands.moveToShip("CNT-V8", { vessel: "MSC Aurora", expectedVersion: 1, actor: "bob" });

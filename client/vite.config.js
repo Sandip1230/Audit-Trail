@@ -15,6 +15,7 @@ export default defineConfig({
         manualChunks: {
           "react-vendor": ["react", "react-dom"],
           "charts-vendor": ["recharts"],
+          "maps-vendor": ["leaflet", "react-leaflet"],
         },
       },
     },

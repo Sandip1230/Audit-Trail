@@ -23,9 +23,15 @@ async function arrive(req, res) {
   res.status(201).json(event);
 }
 
+async function location(req, res) {
+  const event = await shipmentCommands.updateLocation(req.params.id, req.body);
+  res.status(201).json(event);
+}
+
 module.exports = {
   create: asyncHandler(create),
   move: asyncHandler(move),
   temperatureSpike: asyncHandler(temperatureSpike),
   arrive: asyncHandler(arrive),
+  location: asyncHandler(location),
 };

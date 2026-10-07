@@ -8,6 +8,14 @@ const temperatureLogEntrySchema = new mongoose.Schema(
   { _id: false }
 );
 
+const locationSchema = new mongoose.Schema(
+  {
+    lat: { type: Number, required: true },
+    lng: { type: Number, required: true },
+  },
+  { _id: false }
+);
+
 const shipmentReadModelSchema = new mongoose.Schema(
   {
     aggregateId: { type: String, required: true, unique: true, index: true },
@@ -18,6 +26,7 @@ const shipmentReadModelSchema = new mongoose.Schema(
     port: String,
     lastTemperature: Number,
     temperatureLog: { type: [temperatureLogEntrySchema], default: [] },
+    location: locationSchema,
     version: { type: Number, required: true },
   },
   { timestamps: true }

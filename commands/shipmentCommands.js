@@ -75,4 +75,14 @@ async function markArrived(aggregateId, payload) {
   return eventStore.append(aggregateId, "ARRIVED_AT_PORT", eventPayload, expectedVersion, actor);
 }
 
-module.exports = { createShipment, moveToShip, recordTemperatureSpike, markArrived };
+async function updateLocation(aggregateId, payload) {
+  if (typeof payload.lat !== "number" || typeof payload.lng !== "number") {
+    const err = new Error("lat and lng (numbers) are required");
+    err.status = 400;
+    throw err;
+  }
+  const { expectedVersion, actor, eventPayload } = requireExpectedVersion(payload);
+  return eventStore.append(aggregateId, "LOCATION_UPDATED", eventPayload, expectedVersion, actor);
+}
+
+module.exports = { createShipment, moveToShip, recordTemperatureSpike, markArrived, updateLocation };

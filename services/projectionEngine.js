@@ -30,6 +30,9 @@ function applyEvent(state, event) {
     case "ARRIVED_AT_PORT":
       if (!state) return state;
       return { ...state, status: "arrived", port: event.payload.port, version: event.version };
+    case "LOCATION_UPDATED":
+      if (!state) return state;
+      return { ...state, location: { lat: event.payload.lat, lng: event.payload.lng }, version: event.version };
     default:
       return state;
   }

@@ -28,6 +28,16 @@ describe("projectionEngine.applyEvent (pure reducer)", () => {
     const state = projectionEngine.applyEvent(null, { eventType: "LOADED_ON_SHIP", payload: { vessel: "X" } });
     expect(state).toBeNull();
   });
+
+  test("LOCATION_UPDATED folds lat/lng into state.location", () => {
+    const events = [
+      { aggregateId: "CNT-LOC", eventType: "CONTAINER_CREATED", payload: { origin: "A", destination: "B" }, version: 1 },
+      { aggregateId: "CNT-LOC", eventType: "LOCATION_UPDATED", payload: { lat: 51.9225, lng: 4.47917 }, version: 2 },
+    ];
+    const state = events.reduce(projectionEngine.applyEvent, null);
+    expect(state.location).toEqual({ lat: 51.9225, lng: 4.47917 });
+    expect(state.version).toBe(2);
+  });
 });
 
 describe("projectionEngine.rebuildProjection (reconstruction check)", () => {

@@ -5,11 +5,19 @@ import StateScrubber from "../components/StateScrubber/StateScrubber";
 import SensorChart from "../components/SensorChart";
 import AlertsPanel from "../components/AlertsPanel";
 import FleetOverview from "../components/FleetOverview";
+import ShipMap from "../components/ShipMap";
 import { fetchShipmentState, fetchShipmentEvents, fetchShipmentIds, fetchShipmentsByActor, fetchAlerts, fetchFleet, createShipment, sendCommand, rebuildProjection } from "../services/api";
 import "./ShipmentDashboard.css";
 
 const STATUS_LABEL = { created: "Created", on_ship: "On Ship", arrived: "Arrived" };
 const ACTOR_STORAGE_KEY = "audit-trail:actor";
+const PORT_PRESETS = [
+  { label: "Rotterdam", lat: 51.9225, lng: 4.47917 },
+  { label: "New York", lat: 40.7128, lng: -74.006 },
+  { label: "Singapore", lat: 1.3521, lng: 103.8198 },
+  { label: "Mumbai", lat: 19.076, lng: 72.8777 },
+  { label: "Dubai", lat: 25.2048, lng: 55.2708 },
+];
 
 function ShipmentDashboard() {
   const [ids, setIds] = useState([]);
@@ -212,6 +220,7 @@ function ShipmentDashboard() {
 
         <div className="at-no-print">
           <AlertsPanel alerts={alerts} onSelect={load} />
+          <ShipMap fleet={fleet} onSelect={load} />
           <FleetOverview fleet={fleet} onSelect={load} />
         </div>
 
@@ -266,6 +275,20 @@ function ShipmentDashboard() {
               <button className="at-action-btn" disabled={submitting || !actor.trim()} onClick={() => runCommand("arrive", { port: "Port of NY/NJ" })}>Mark Arrived</button>
               <button className="at-action-btn" disabled={submitting} onClick={handleRebuild}>Rebuild Projection</button>
               <button className="at-action-btn" onClick={handleExportReport}>Export Audit Report</button>
+            </div>
+
+            <div className="at-section-label at-no-print">Update Location</div>
+            <div className="at-actions at-no-print">
+              {PORT_PRESETS.map((port) => (
+                <button
+                  key={port.label}
+                  className="at-action-btn"
+                  disabled={submitting || !actor.trim()}
+                  onClick={() => runCommand("location", { lat: port.lat, lng: port.lng })}
+                >
+                  {port.label}
+                </button>
+              ))}
             </div>
 
             <div className="at-section-label">Sensor Readings</div>
