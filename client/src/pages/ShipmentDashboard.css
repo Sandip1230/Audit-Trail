@@ -12,6 +12,15 @@
   background: var(--bg-card);
   border-bottom: 1px solid var(--border-subtle);
 }
+.at-brand-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
 .at-brand-text {
   font-size: 17px;
   font-weight: 800;

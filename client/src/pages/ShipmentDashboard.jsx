@@ -20,7 +20,7 @@ const PORT_PRESETS = [
   { label: "Dubai", lat: 25.2048, lng: 55.2708 },
 ];
 
-function ShipmentDashboard() {
+function ShipmentDashboard({ onExit }) {
   const [ids, setIds] = useState([]);
   const [searchValue, setSearchValue] = useState("");
   const [newId, setNewId] = useState("");
@@ -169,8 +169,10 @@ function ShipmentDashboard() {
   return (
     <div className="at-shell">
       <header className="at-header at-no-print">
-        <Logo size={32} />
-        <span className="at-brand-text">Audit Trail</span>
+        <button type="button" className="at-brand-link" onClick={onExit}>
+          <Logo size={32} />
+          <span className="at-brand-text">Audit Trail</span>
+        </button>
         <span className="at-brand-sub">event-sourced ledger</span>
         <div className="at-actor-field">
           <label htmlFor="actor-input">Acting as</label>
