@@ -28,4 +28,9 @@ describe("route wiring", () => {
     jest.resetModules();
     expect(() => require("../routes/activity.routes")).not.toThrow();
   });
+
+  test("report routes load without throwing", () => {
+    jest.resetModules();
+    expect(() => require("../routes/report.routes")).not.toThrow();
+  });
 });
