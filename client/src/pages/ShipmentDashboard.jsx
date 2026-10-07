@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import Logo from "../components/Logo";
 import Timeline from "../components/Timeline/Timeline";
+import MilestoneTimeline from "../components/MilestoneTimeline";
 import StateScrubber from "../components/StateScrubber/StateScrubber";
 import SensorChart from "../components/SensorChart";
 import AlertsPanel from "../components/AlertsPanel";
 import FleetOverview from "../components/FleetOverview";
 import ShipMap from "../components/ShipMap";
+import ActivityHistory from "../components/ActivityHistory";
 import AiAssistant from "../components/AiAssistant";
-import { fetchShipmentState, fetchShipmentEvents, fetchShipmentIds, fetchShipmentsByActor, fetchAlerts, fetchFleet, createShipment, sendCommand, rebuildProjection } from "../services/api";
+import { fetchShipmentState, fetchShipmentEvents, fetchShipmentIds, fetchShipmentsByActor, fetchAlerts, fetchFleet, fetchActivity, createShipment, sendCommand, rebuildProjection } from "../services/api";
 import "./ShipmentDashboard.css";
 
 const STATUS_LABEL = { created: "Created", on_ship: "On Ship", arrived: "Arrived" };
@@ -42,15 +44,18 @@ function ShipmentDashboard({ onExit }) {
   const [reportGeneratedAt, setReportGeneratedAt] = useState(null);
   const [alerts, setAlerts] = useState([]);
   const [fleet, setFleet] = useState([]);
+  const [activity, setActivity] = useState([]);
 
   const loadIds = () => fetchShipmentIds().then(setIds).catch(() => {});
   const refreshAlerts = () => fetchAlerts().then(setAlerts).catch(() => {});
   const refreshFleet = () => fetchFleet().then(setFleet).catch(() => {});
+  const refreshActivity = () => fetchActivity().then(setActivity).catch(() => {});
 
   useEffect(() => {
     loadIds();
     refreshAlerts();
     refreshFleet();
+    refreshActivity();
   }, []);
 
   const refreshMyShipments = (forActor) => {
@@ -115,6 +120,7 @@ function ShipmentDashboard({ onExit }) {
       refreshMyShipments();
       refreshAlerts();
       refreshFleet();
+      refreshActivity();
       load(id);
     } catch (err) {
       setError(err.message);
@@ -130,6 +136,7 @@ function ShipmentDashboard({ onExit }) {
       refreshMyShipments();
       refreshAlerts();
       refreshFleet();
+      refreshActivity();
     } catch (err) {
       if (err.status === 409) {
         setError("This shipment changed since you loaded it — refreshed to the latest state, please retry.");
@@ -225,6 +232,7 @@ function ShipmentDashboard({ onExit }) {
           <AlertsPanel alerts={alerts} onSelect={load} />
           <ShipMap fleet={fleet} alerts={alerts} onSelect={load} />
           <FleetOverview fleet={fleet} onSelect={load} />
+          <ActivityHistory activity={activity} onSelect={load} />
         </div>
 
         {actor.trim() && (
@@ -270,6 +278,8 @@ function ShipmentDashboard({ onExit }) {
               {state.vessel && ` · via ${state.vessel}`}
               {state.lastTemperature != null && ` · last temp ${state.lastTemperature}°C`}
             </div>
+
+            <MilestoneTimeline events={events} />
 
             <div className="at-section-label at-no-print">Actions</div>
             <div className="at-actions at-no-print">

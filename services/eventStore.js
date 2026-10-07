@@ -50,4 +50,18 @@ async function listAggregateIdsByActor(actor) {
   return Event.distinct("aggregateId", { actor });
 }
 
-module.exports = { getEvents, getLatestVersion, append, listAggregateIds, listAggregateIdsByActor, emitter };
+// Most recent events across every aggregate — a fleet-wide activity feed,
+// not scoped to one shipment.
+async function listRecentEvents(limit = 50) {
+  return Event.find().sort({ timestamp: -1 }).limit(limit).lean();
+}
+
+module.exports = {
+  getEvents,
+  getLatestVersion,
+  append,
+  listAggregateIds,
+  listAggregateIdsByActor,
+  listRecentEvents,
+  emitter,
+};

@@ -63,6 +63,11 @@ export async function fetchFleet() {
   return handle(res);
 }
 
+export async function fetchActivity(limit = 30) {
+  const res = await fetch(`${API_BASE_URL}/activity?limit=${limit}`);
+  return handle(res);
+}
+
 export async function askAssistant(id, question) {
   const res = await fetch(`${API_BASE_URL}/shipments/${id}/ask`, {
     method: "POST",

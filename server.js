@@ -6,6 +6,7 @@ const commandRoutes = require("./routes/command.routes");
 const queryRoutes = require("./routes/query.routes");
 const alertRoutes = require("./routes/alert.routes");
 const assistantRoutes = require("./routes/assistant.routes");
+const activityRoutes = require("./routes/activity.routes");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 const { startProjectionWorker } = require("./workers/projectionWorker");
 
@@ -25,6 +26,7 @@ app.use("/api/shipments", commandRoutes);
 app.use("/api/shipments", queryRoutes);
 app.use("/api/alerts", alertRoutes);
 app.use("/api/shipments", assistantRoutes);
+app.use("/api/activity", activityRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

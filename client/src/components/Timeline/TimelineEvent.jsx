@@ -1,8 +1,9 @@
-const EVENT_META = {
+export const EVENT_META = {
   CONTAINER_CREATED: { label: "Container Created", color: "#58627a", bg: "#eef1f6", icon: "M4 8l8-4 8 4v9l-8 4-8-4z" },
   LOADED_ON_SHIP: { label: "Loaded on Ship", color: "#0f766e", bg: "#e6f5f3", icon: "M3 18l2-7h14l2 7M5 11V6h10v5M12 3v3" },
   TEMPERATURE_SPIKE: { label: "Temperature Spike", color: "#d97706", bg: "#fffbeb", icon: "M10 14V5a2 2 0 114 0v9a4 4 0 11-4 0z" },
   ARRIVED_AT_PORT: { label: "Arrived at Port", color: "#16a34a", bg: "#ecfdf5", icon: "M5 21V4l10 5-10 5" },
+  LOCATION_UPDATED: { label: "Location Updated", color: "#2563eb", bg: "#eff6ff", icon: "M12 21s7-7.58 7-12A7 7 0 105 9c0 4.42 7 12 7 12z" },
 };
 
 function formatTimestamp(ts) {
