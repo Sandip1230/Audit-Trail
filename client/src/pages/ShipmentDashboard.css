@@ -305,3 +305,16 @@
   }
 }
 .at-action-btn:disabled:hover { border-color: var(--border-subtle); color: var(--text-primary); }
+
+/* .at-form-row is reused for the search, create-shipment, and AI Assistant
+   ask forms — at narrow widths the input placeholder was getting cut off
+   and the button text was wrapping mid-word. Stack them instead. */
+@media (max-width: 480px) {
+  .at-form-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .at-form-row .at-btn {
+    width: 100%;
+  }
+}

@@ -223,7 +223,7 @@ function ShipmentDashboard({ onExit }) {
 
         <div className="at-no-print">
           <AlertsPanel alerts={alerts} onSelect={load} />
-          <ShipMap fleet={fleet} onSelect={load} />
+          <ShipMap fleet={fleet} alerts={alerts} onSelect={load} />
           <FleetOverview fleet={fleet} onSelect={load} />
         </div>
 

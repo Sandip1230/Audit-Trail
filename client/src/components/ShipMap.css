@@ -7,7 +7,56 @@
   margin-bottom: 24px;
 }
 
+.at-map-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.at-map-header .at-section-label { margin: 0; }
+.at-map-filters {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.at-map-portjump {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.at-map-portjump__label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-right: 2px;
+}
+.at-map-jump-btn {
+  padding: 5px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--bg-card-raised);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+}
+.at-map-jump-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+.at-map-layout {
+  display: flex;
+  gap: 14px;
+  align-items: stretch;
+}
+
 .at-map-container {
+  flex: 1;
+  min-width: 0;
   border-radius: var(--radius-sm);
   overflow: hidden;
   border: 1px solid var(--border-subtle);
@@ -17,4 +66,73 @@
   font-family: inherit;
   font-size: 12.5px;
   line-height: 1.5;
+}
+
+.at-map-detail {
+  flex: 0 0 220px;
+  background: var(--bg-card-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.at-map-detail__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+.at-map-detail__id {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.at-map-detail__row {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.at-map-detail__row--alert { color: var(--danger); font-weight: 600; }
+.at-map-detail__cta {
+  margin-top: 6px;
+  width: 100%;
+  text-align: center;
+  padding: 9px 10px;
+  font-size: 12.5px;
+}
+
+/* Custom DivIcon markers that show live temperature next to the pin. */
+.at-map-pin {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: none;
+}
+.at-map-pin__dot {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(19, 26, 42, 0.35);
+}
+.at-map-pin__label {
+  font-size: 10.5px;
+  font-weight: 700;
+  font-family: var(--mono);
+  background: #fff;
+  border: 1px solid;
+  border-radius: var(--radius-pill);
+  padding: 1px 6px;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(19, 26, 42, 0.2);
+}
+
+@media (max-width: 640px) {
+  .at-map-layout { flex-direction: column; }
+  .at-map-detail { flex: 1; }
 }
