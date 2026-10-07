@@ -3,28 +3,28 @@ const assistantController = require("../controllers/assistantController");
 const shipmentCommands = require("../commands/shipmentCommands");
 const { rebuildProjection } = require("../services/projectionEngine");
 
-const ORIGINAL_KEY = process.env.ANTHROPIC_API_KEY;
+const ORIGINAL_KEY = process.env.GEMINI_API_KEY;
 
 afterEach(() => {
-  if (ORIGINAL_KEY === undefined) delete process.env.ANTHROPIC_API_KEY;
-  else process.env.ANTHROPIC_API_KEY = ORIGINAL_KEY;
+  if (ORIGINAL_KEY === undefined) delete process.env.GEMINI_API_KEY;
+  else process.env.GEMINI_API_KEY = ORIGINAL_KEY;
 });
 
 describe("assistantService.isConfigured", () => {
-  test("false when ANTHROPIC_API_KEY is unset", () => {
-    delete process.env.ANTHROPIC_API_KEY;
+  test("false when GEMINI_API_KEY is unset", () => {
+    delete process.env.GEMINI_API_KEY;
     expect(assistantService.isConfigured()).toBe(false);
   });
 
-  test("true when ANTHROPIC_API_KEY is set", () => {
-    process.env.ANTHROPIC_API_KEY = "sk-ant-test-fake-key";
+  test("true when GEMINI_API_KEY is set", () => {
+    process.env.GEMINI_API_KEY = "test-fake-gemini-key";
     expect(assistantService.isConfigured()).toBe(true);
   });
 });
 
 describe("assistantService.askAboutShipment without a configured key", () => {
   test("rejects with 503 instead of crashing or hanging", async () => {
-    delete process.env.ANTHROPIC_API_KEY;
+    delete process.env.GEMINI_API_KEY;
     await expect(
       assistantService.askAboutShipment({ state: { aggregateId: "X" }, events: [], question: "What happened?" })
     ).rejects.toMatchObject({ status: 503 });
@@ -61,7 +61,7 @@ describe("assistantController.ask validation", () => {
   });
 
   test("reaches the service (503 without a key) for a valid request on a real shipment", async () => {
-    delete process.env.ANTHROPIC_API_KEY;
+    delete process.env.GEMINI_API_KEY;
     await shipmentCommands.createShipment("CNT-ASK-2", { origin: "A", destination: "B", actor: "tester" });
     await rebuildProjection("CNT-ASK-2");
 

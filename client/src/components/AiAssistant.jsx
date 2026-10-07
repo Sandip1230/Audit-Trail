@@ -20,7 +20,10 @@ function AiAssistant({ shipmentId }) {
       setExchanges((prev) => [...prev, { question: trimmed, answer }]);
       setQuestion("");
     } catch (err) {
-      if (err.status === 503) {
+      // Gemini's own transient outages also surface as 503 — only treat it
+      // as "not configured" when the message actually says so, not on
+      // status code alone, or a real outage would show the wrong message.
+      if (err.status === 503 && /not configured/i.test(err.message)) {
         setNotConfigured(true);
       } else {
         setError(err.message);
@@ -34,7 +37,7 @@ function AiAssistant({ shipmentId }) {
     return (
       <div className="at-assistant">
         <div className="at-hint">
-          AI Assistant isn't configured yet — add an <code>ANTHROPIC_API_KEY</code> to the backend's{" "}
+          AI Assistant isn't configured yet — add a <code>GEMINI_API_KEY</code> to the backend's{" "}
           <code>.env</code> to enable it.
         </div>
       </div>
