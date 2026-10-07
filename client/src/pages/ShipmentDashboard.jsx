@@ -6,6 +6,7 @@ import SensorChart from "../components/SensorChart";
 import AlertsPanel from "../components/AlertsPanel";
 import FleetOverview from "../components/FleetOverview";
 import ShipMap from "../components/ShipMap";
+import AiAssistant from "../components/AiAssistant";
 import { fetchShipmentState, fetchShipmentEvents, fetchShipmentIds, fetchShipmentsByActor, fetchAlerts, fetchFleet, createShipment, sendCommand, rebuildProjection } from "../services/api";
 import "./ShipmentDashboard.css";
 
@@ -301,6 +302,11 @@ function ShipmentDashboard() {
 
             <div className="at-section-label">Event History</div>
             <Timeline events={events} />
+
+            <div className="at-section-label at-no-print">AI Assistant</div>
+            <div className="at-no-print">
+              <AiAssistant key={activeId} shipmentId={activeId} />
+            </div>
           </div>
         )}
       </main>

@@ -18,4 +18,9 @@ describe("route wiring", () => {
     jest.resetModules();
     expect(() => require("../routes/alert.routes")).not.toThrow();
   });
+
+  test("assistant routes load without throwing", () => {
+    jest.resetModules();
+    expect(() => require("../routes/assistant.routes")).not.toThrow();
+  });
 });

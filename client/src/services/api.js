@@ -62,3 +62,12 @@ export async function fetchFleet() {
   const res = await fetch(`${API_BASE_URL}/shipments/fleet`);
   return handle(res);
 }
+
+export async function askAssistant(id, question) {
+  const res = await fetch(`${API_BASE_URL}/shipments/${id}/ask`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question }),
+  });
+  return handle(res);
+}
