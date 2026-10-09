@@ -8,6 +8,7 @@ const alertRoutes = require("./routes/alert.routes");
 const assistantRoutes = require("./routes/assistant.routes");
 const activityRoutes = require("./routes/activity.routes");
 const reportRoutes = require("./routes/report.routes");
+const riskRoutes = require("./routes/risk.routes");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 const { startProjectionWorker } = require("./workers/projectionWorker");
 const { startLocationSimulation } = require("./workers/locationSimulationWorker");
@@ -30,6 +31,7 @@ app.use("/api/alerts", alertRoutes);
 app.use("/api/shipments", assistantRoutes);
 app.use("/api/activity", activityRoutes);
 app.use("/api/reports", reportRoutes);
+app.use("/api/risk", riskRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

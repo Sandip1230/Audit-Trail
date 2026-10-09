@@ -9,8 +9,9 @@ import FleetOverview from "../components/FleetOverview";
 import ShipMap from "../components/ShipMap";
 import ActivityHistory from "../components/ActivityHistory";
 import ReportsAnalytics from "../components/ReportsAnalytics";
+import SafetyRiskCheck from "../components/SafetyRiskCheck";
 import AiAssistant from "../components/AiAssistant";
-import { fetchShipmentState, fetchShipmentEvents, fetchShipmentIds, fetchShipmentsByActor, fetchAlerts, fetchFleet, fetchActivity, fetchReportSummary, createShipment, sendCommand, rebuildProjection } from "../services/api";
+import { fetchShipmentState, fetchShipmentEvents, fetchShipmentIds, fetchShipmentsByActor, fetchAlerts, fetchFleet, fetchActivity, fetchReportSummary, fetchRisk, createShipment, sendCommand, rebuildProjection } from "../services/api";
 import "./ShipmentDashboard.css";
 
 const STATUS_LABEL = { created: "Created", on_ship: "On Ship", arrived: "Arrived" };
@@ -47,12 +48,14 @@ function ShipmentDashboard({ onExit }) {
   const [fleet, setFleet] = useState([]);
   const [activity, setActivity] = useState([]);
   const [reportSummary, setReportSummary] = useState(null);
+  const [risk, setRisk] = useState([]);
 
   const loadIds = () => fetchShipmentIds().then(setIds).catch(() => {});
   const refreshAlerts = () => fetchAlerts().then(setAlerts).catch(() => {});
   const refreshFleet = () => fetchFleet().then(setFleet).catch(() => {});
   const refreshActivity = () => fetchActivity().then(setActivity).catch(() => {});
   const refreshReports = () => fetchReportSummary().then(setReportSummary).catch(() => {});
+  const refreshRisk = () => fetchRisk().then(setRisk).catch(() => {});
 
   useEffect(() => {
     loadIds();
@@ -60,6 +63,7 @@ function ShipmentDashboard({ onExit }) {
     refreshFleet();
     refreshActivity();
     refreshReports();
+    refreshRisk();
 
     // Picks up the auto-movement simulation's periodic position updates
     // (and anything else that changed server-side) without the user
@@ -135,6 +139,7 @@ function ShipmentDashboard({ onExit }) {
       refreshFleet();
       refreshActivity();
       refreshReports();
+      refreshRisk();
       load(id);
     } catch (err) {
       setError(err.message);
@@ -152,6 +157,7 @@ function ShipmentDashboard({ onExit }) {
       refreshFleet();
       refreshActivity();
       refreshReports();
+      refreshRisk();
     } catch (err) {
       if (err.status === 409) {
         setError("This shipment changed since you loaded it — refreshed to the latest state, please retry.");
@@ -248,6 +254,7 @@ function ShipmentDashboard({ onExit }) {
           <ShipMap fleet={fleet} alerts={alerts} onSelect={load} />
           <FleetOverview fleet={fleet} onSelect={load} />
           <ReportsAnalytics summary={reportSummary} />
+          <SafetyRiskCheck risk={risk} onSelect={load} />
           <ActivityHistory activity={activity} onSelect={load} />
         </div>
 

@@ -73,6 +73,11 @@ export async function fetchReportSummary() {
   return handle(res);
 }
 
+export async function fetchRisk() {
+  const res = await fetch(`${API_BASE_URL}/risk`);
+  return handle(res);
+}
+
 export async function askAssistant(id, question) {
   const res = await fetch(`${API_BASE_URL}/shipments/${id}/ask`, {
     method: "POST",
