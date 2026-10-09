@@ -59,10 +59,64 @@
 }
 .at-actor-input:focus { border-color: var(--accent); }
 
-.at-main {
-  max-width: 760px;
+.at-layout {
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 40px 24px 0;
+  padding: 32px 24px 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.at-sidebar {
+  flex: 0 0 200px;
+  position: sticky;
+  top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: 10px;
+}
+.at-nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+}
+.at-nav-item:hover { background: var(--bg-card-raised); color: var(--text-primary); }
+.at-nav-item--active { background: var(--accent-soft); color: var(--accent); }
+
+.at-nav-badge {
+  flex-shrink: 0;
+  min-width: 18px;
+  text-align: center;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  font-size: 10.5px;
+  font-weight: 700;
+  background: var(--bg-card-raised);
+  color: var(--text-secondary);
+}
+.at-nav-badge--danger { background: var(--danger-soft); color: var(--danger); }
+
+.at-main {
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 60px;
 }
 
 .at-search-card {
@@ -262,7 +316,8 @@
 
   body { background: #fff; }
   .at-shell { padding-bottom: 0; }
-  .at-main { max-width: 100%; padding: 0; }
+  .at-layout { max-width: 100%; padding: 0; display: block; }
+  .at-main { padding-bottom: 0; }
 
   .at-state-card {
     box-shadow: none;
@@ -357,5 +412,24 @@
   }
   .at-form-row .at-btn {
     width: 100%;
+  }
+}
+
+/* Below this width the fixed-width sidebar would crowd out the content
+   column — turn it into a horizontally-scrollable tab strip instead. */
+@media (max-width: 760px) {
+  .at-layout {
+    flex-direction: column;
+    padding: 20px 16px 0;
+  }
+  .at-sidebar {
+    flex: none;
+    flex-direction: row;
+    overflow-x: auto;
+    position: static;
+    width: 100%;
+  }
+  .at-nav-item {
+    white-space: nowrap;
   }
 }
