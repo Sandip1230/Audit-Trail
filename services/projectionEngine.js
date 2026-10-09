@@ -14,6 +14,7 @@ function applyEvent(state, event) {
         origin: event.payload.origin,
         destination: event.payload.destination,
         temperatureLog: [],
+        inspections: [],
         version: event.version,
       };
     case "LOADED_ON_SHIP":
@@ -35,6 +36,16 @@ function applyEvent(state, event) {
       return {
         ...state,
         location: { lat: event.payload.lat, lng: event.payload.lng, simulated: Boolean(event.payload.simulated) },
+        version: event.version,
+      };
+    case "INSPECTION_RECORDED":
+      if (!state) return state;
+      return {
+        ...state,
+        inspections: [
+          ...(state.inspections || []),
+          { result: event.payload.result, notes: event.payload.notes || "", by: event.actor, at: event.timestamp },
+        ],
         version: event.version,
       };
     default:

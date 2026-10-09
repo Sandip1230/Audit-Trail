@@ -28,10 +28,16 @@ async function location(req, res) {
   res.status(201).json(event);
 }
 
+async function inspect(req, res) {
+  const event = await shipmentCommands.recordInspection(req.params.id, req.body);
+  res.status(201).json(event);
+}
+
 module.exports = {
   create: asyncHandler(create),
   move: asyncHandler(move),
   temperatureSpike: asyncHandler(temperatureSpike),
   arrive: asyncHandler(arrive),
   location: asyncHandler(location),
+  inspect: asyncHandler(inspect),
 };

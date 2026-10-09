@@ -55,6 +55,34 @@ describe("riskQueries.evaluateRisk (pure)", () => {
     const risk = riskQueries.evaluateRisk({ status: "arrived", lastTemperature: null, updatedAt: staleDate, temperatureLog: [] });
     expect(risk.factors.find((f) => f.type === "SHIPMENT_STALLED")).toBeUndefined();
   });
+
+  test("a failed inspection contributes its weight and a factor naming the inspector", () => {
+    const risk = riskQueries.evaluateRisk({
+      status: "on_ship",
+      lastTemperature: 4,
+      updatedAt: new Date(),
+      temperatureLog: [],
+      inspections: [{ result: "fail", notes: "Seal broken", by: "dave", at: new Date() }],
+    });
+    expect(risk.score).toBe(riskQueries.RISK_WEIGHTS.FAILED_INSPECTION);
+    expect(risk.factors).toContainEqual(
+      expect.objectContaining({ type: "FAILED_INSPECTION", detail: expect.stringContaining("dave") })
+    );
+  });
+
+  test("only the most recent inspection result counts toward risk", () => {
+    const risk = riskQueries.evaluateRisk({
+      status: "on_ship",
+      lastTemperature: 4,
+      updatedAt: new Date(),
+      temperatureLog: [],
+      inspections: [
+        { result: "fail", notes: "", by: "dave", at: new Date("2026-01-01") },
+        { result: "pass", notes: "", by: "erin", at: new Date("2026-01-02") },
+      ],
+    });
+    expect(risk.factors.find((f) => f.type === "FAILED_INSPECTION")).toBeUndefined();
+  });
 });
 
 describe("riskQueries.listRisk (integration)", () => {

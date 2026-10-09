@@ -85,4 +85,14 @@ async function updateLocation(aggregateId, payload) {
   return eventStore.append(aggregateId, "LOCATION_UPDATED", eventPayload, expectedVersion, actor);
 }
 
-module.exports = { createShipment, moveToShip, recordTemperatureSpike, markArrived, updateLocation };
+async function recordInspection(aggregateId, payload) {
+  if (payload.result !== "pass" && payload.result !== "fail") {
+    const err = new Error('result must be "pass" or "fail"');
+    err.status = 400;
+    throw err;
+  }
+  const { expectedVersion, actor, eventPayload } = requireExpectedVersion(payload);
+  return eventStore.append(aggregateId, "INSPECTION_RECORDED", eventPayload, expectedVersion, actor);
+}
+
+module.exports = { createShipment, moveToShip, recordTemperatureSpike, markArrived, updateLocation, recordInspection };

@@ -8,6 +8,7 @@ const RISK_WEIGHTS = {
   TEMPERATURE_OUT_OF_RANGE: 40,
   SHIPMENT_STALLED: 25,
   REPEATED_TEMPERATURE_SPIKES: 20,
+  FAILED_INSPECTION: 35,
 };
 const REPEATED_SPIKE_COUNT = 2;
 const HIGH_RISK_THRESHOLD = 50;
@@ -43,6 +44,16 @@ function evaluateRisk(shipment, now = Date.now()) {
     factors.push({
       type: "REPEATED_TEMPERATURE_SPIKES",
       detail: `${spikeCount} temperature readings have exceeded ${TEMPERATURE_THRESHOLD_C}°C`,
+    });
+  }
+
+  const inspections = shipment.inspections || [];
+  const lastInspection = inspections[inspections.length - 1];
+  if (lastInspection && lastInspection.result === "fail") {
+    score += RISK_WEIGHTS.FAILED_INSPECTION;
+    factors.push({
+      type: "FAILED_INSPECTION",
+      detail: `Most recent inspection by ${lastInspection.by} was marked failed${lastInspection.notes ? `: ${lastInspection.notes}` : ""}`,
     });
   }
 

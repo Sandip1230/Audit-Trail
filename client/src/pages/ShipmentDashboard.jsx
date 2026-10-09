@@ -49,6 +49,7 @@ function ShipmentDashboard({ onExit }) {
   const [activity, setActivity] = useState([]);
   const [reportSummary, setReportSummary] = useState(null);
   const [risk, setRisk] = useState([]);
+  const [inspectionNotes, setInspectionNotes] = useState("");
 
   const loadIds = () => fetchShipmentIds().then(setIds).catch(() => {});
   const refreshAlerts = () => fetchAlerts().then(setAlerts).catch(() => {});
@@ -168,6 +169,11 @@ function ShipmentDashboard({ onExit }) {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const runInspection = (result) => {
+    runCommand("inspect", { result, notes: inspectionNotes.trim() });
+    setInspectionNotes("");
   };
 
   const handleRebuild = async () => {
@@ -329,6 +335,51 @@ function ShipmentDashboard({ onExit }) {
 
             <div className="at-section-label">Sensor Readings</div>
             <SensorChart temperatureLog={state.temperatureLog} />
+
+            <div className="at-section-label at-no-print">Inspections</div>
+            <div className="at-no-print">
+              <div className="at-form-row">
+                <input
+                  className="at-input"
+                  value={inspectionNotes}
+                  onChange={(e) => setInspectionNotes(e.target.value)}
+                  placeholder="Inspection notes (optional)"
+                />
+                <button
+                  className="at-btn at-btn--primary"
+                  disabled={submitting || !actor.trim()}
+                  onClick={() => runInspection("pass")}
+                >
+                  Pass
+                </button>
+                <button
+                  className="at-btn at-btn--danger"
+                  disabled={submitting || !actor.trim()}
+                  onClick={() => runInspection("fail")}
+                >
+                  Fail
+                </button>
+              </div>
+            </div>
+            <div className="at-inspection-list">
+              {(!state.inspections || state.inspections.length === 0) ? (
+                <div className="at-hint">No inspections recorded yet.</div>
+              ) : (
+                [...state.inspections].reverse().map((insp, i) => (
+                  <div key={i} className={`at-inspection-item at-inspection-item--${insp.result}`}>
+                    <span className={`at-inspection-badge at-inspection-badge--${insp.result}`}>
+                      {insp.result === "pass" ? "Pass" : "Fail"}
+                    </span>
+                    <span className="at-inspection-item__body">
+                      <span className="at-inspection-item__line">
+                        by {insp.by}{insp.notes && ` — ${insp.notes}`}
+                      </span>
+                      <span className="at-inspection-item__time">{new Date(insp.at).toLocaleString()}</span>
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
 
             <div className="at-section-label at-no-print">Rewind</div>
             <div className="at-no-print">

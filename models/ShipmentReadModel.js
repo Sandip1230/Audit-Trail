@@ -8,6 +8,16 @@ const temperatureLogEntrySchema = new mongoose.Schema(
   { _id: false }
 );
 
+const inspectionEntrySchema = new mongoose.Schema(
+  {
+    result: { type: String, enum: ["pass", "fail"], required: true },
+    notes: { type: String, default: "" },
+    by: { type: String, required: true },
+    at: { type: Date, required: true },
+  },
+  { _id: false }
+);
+
 const locationSchema = new mongoose.Schema(
   {
     lat: { type: Number, required: true },
@@ -30,6 +40,7 @@ const shipmentReadModelSchema = new mongoose.Schema(
     port: String,
     lastTemperature: Number,
     temperatureLog: { type: [temperatureLogEntrySchema], default: [] },
+    inspections: { type: [inspectionEntrySchema], default: [] },
     location: locationSchema,
     version: { type: Number, required: true },
   },

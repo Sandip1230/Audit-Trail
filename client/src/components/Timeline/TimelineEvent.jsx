@@ -4,6 +4,7 @@ export const EVENT_META = {
   TEMPERATURE_SPIKE: { label: "Temperature Spike", color: "#d97706", bg: "#fffbeb", icon: "M10 14V5a2 2 0 114 0v9a4 4 0 11-4 0z" },
   ARRIVED_AT_PORT: { label: "Arrived at Port", color: "#16a34a", bg: "#ecfdf5", icon: "M5 21V4l10 5-10 5" },
   LOCATION_UPDATED: { label: "Location Updated", color: "#2563eb", bg: "#eff6ff", icon: "M12 21s7-7.58 7-12A7 7 0 105 9c0 4.42 7 12 7 12z" },
+  INSPECTION_RECORDED: { label: "Inspection Recorded", color: "#7c3aed", bg: "#f5f3ff", icon: "M9 12l2 2 4-4m5 2a9 9 0 11-18 0 9 9 0 0118 0z" },
 };
 
 function formatTimestamp(ts) {

@@ -101,6 +101,25 @@ describe("shipmentCommands validation and OCC enforcement", () => {
     expect(event.payload).toMatchObject({ lat: 51.9225, lng: 4.47917 });
   });
 
+  test("recordInspection requires result to be pass or fail", async () => {
+    await shipmentCommands.createShipment("CNT-V11", { origin: "A", destination: "B", actor: ACTOR });
+    await expect(
+      shipmentCommands.recordInspection("CNT-V11", { result: "maybe", expectedVersion: 1, actor: ACTOR })
+    ).rejects.toMatchObject({ status: 400 });
+  });
+
+  test("recordInspection records a pass with optional notes", async () => {
+    await shipmentCommands.createShipment("CNT-V12", { origin: "A", destination: "B", actor: ACTOR });
+    const event = await shipmentCommands.recordInspection("CNT-V12", {
+      result: "pass",
+      notes: "Looked fine",
+      expectedVersion: 1,
+      actor: ACTOR,
+    });
+    expect(event.version).toBe(2);
+    expect(event.payload).toMatchObject({ result: "pass", notes: "Looked fine" });
+  });
+
   test("a full valid command sequence appends events in order and records the actor", async () => {
     await shipmentCommands.createShipment("CNT-V8", { origin: "A", destination: "B", actor: "alice" });
     const moved = await shipmentCommands.moveToShip("CNT-V8", { vessel: "MSC Aurora", expectedVersion: 1, actor: "bob" });

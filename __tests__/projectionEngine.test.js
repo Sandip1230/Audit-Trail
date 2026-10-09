@@ -47,6 +47,34 @@ describe("projectionEngine.applyEvent (pure reducer)", () => {
     const state = events.reduce(projectionEngine.applyEvent, null);
     expect(state.location).toEqual({ lat: 1, lng: 2, simulated: true });
   });
+
+  test("INSPECTION_RECORDED appends to state.inspections", () => {
+    const events = [
+      { aggregateId: "CNT-INS", eventType: "CONTAINER_CREATED", payload: { origin: "A", destination: "B" }, version: 1 },
+      {
+        aggregateId: "CNT-INS",
+        eventType: "INSPECTION_RECORDED",
+        payload: { result: "pass", notes: "All good" },
+        actor: "alice",
+        timestamp: new Date("2026-01-05"),
+        version: 2,
+      },
+      {
+        aggregateId: "CNT-INS",
+        eventType: "INSPECTION_RECORDED",
+        payload: { result: "fail" },
+        actor: "bob",
+        timestamp: new Date("2026-01-06"),
+        version: 3,
+      },
+    ];
+    const state = events.reduce(projectionEngine.applyEvent, null);
+    expect(state.inspections).toEqual([
+      { result: "pass", notes: "All good", by: "alice", at: new Date("2026-01-05") },
+      { result: "fail", notes: "", by: "bob", at: new Date("2026-01-06") },
+    ]);
+    expect(state.version).toBe(3);
+  });
 });
 
 describe("projectionEngine.rebuildProjection (reconstruction check)", () => {
