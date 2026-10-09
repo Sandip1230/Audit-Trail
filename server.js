@@ -10,6 +10,7 @@ const activityRoutes = require("./routes/activity.routes");
 const reportRoutes = require("./routes/report.routes");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 const { startProjectionWorker } = require("./workers/projectionWorker");
+const { startLocationSimulation } = require("./workers/locationSimulationWorker");
 
 const PORT = process.env.PORT || 5000;
 const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN || "*";
@@ -35,5 +36,6 @@ app.use(errorHandler);
 
 connectDB().then(() => {
   startProjectionWorker();
+  startLocationSimulation();
   app.listen(PORT, () => console.log(`Audit Trail server listening on port ${PORT}`));
 });

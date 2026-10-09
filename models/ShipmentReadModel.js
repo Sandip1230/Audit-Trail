@@ -12,6 +12,10 @@ const locationSchema = new mongoose.Schema(
   {
     lat: { type: Number, required: true },
     lng: { type: Number, required: true },
+    // True when this position came from the auto-movement simulation
+    // rather than a real "Update Location" action — surfaced in the UI
+    // so simulated positions are never presented as real GPS tracking.
+    simulated: { type: Boolean, default: false },
   },
   { _id: false }
 );

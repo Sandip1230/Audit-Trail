@@ -32,7 +32,11 @@ function applyEvent(state, event) {
       return { ...state, status: "arrived", port: event.payload.port, version: event.version };
     case "LOCATION_UPDATED":
       if (!state) return state;
-      return { ...state, location: { lat: event.payload.lat, lng: event.payload.lng }, version: event.version };
+      return {
+        ...state,
+        location: { lat: event.payload.lat, lng: event.payload.lng, simulated: Boolean(event.payload.simulated) },
+        version: event.version,
+      };
     default:
       return state;
   }

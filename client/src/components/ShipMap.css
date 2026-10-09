@@ -16,6 +16,11 @@
   margin-bottom: 12px;
 }
 .at-map-header .at-section-label { margin: 0; }
+.at-map-disclaimer {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
 .at-map-filters {
   display: flex;
   gap: 6px;
@@ -96,6 +101,19 @@
   color: var(--text-secondary);
 }
 .at-map-detail__row--alert { color: var(--danger); font-weight: 600; }
+.at-map-detail__sim-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+}
 .at-map-detail__cta {
   margin-top: 6px;
   width: 100%;

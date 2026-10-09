@@ -60,6 +60,15 @@ function ShipmentDashboard({ onExit }) {
     refreshFleet();
     refreshActivity();
     refreshReports();
+
+    // Picks up the auto-movement simulation's periodic position updates
+    // (and anything else that changed server-side) without the user
+    // having to take an action first.
+    const interval = setInterval(() => {
+      refreshFleet();
+      refreshAlerts();
+    }, 15000);
+    return () => clearInterval(interval);
   }, []);
 
   const refreshMyShipments = (forActor) => {

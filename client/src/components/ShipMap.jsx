@@ -79,7 +79,10 @@ function ShipMap({ fleet, alerts, onSelect }) {
   return (
     <div className="at-map-card">
       <div className="at-map-header">
-        <div className="at-section-label">Live Ship Map</div>
+        <div>
+          <div className="at-section-label">Live Ship Map</div>
+          <div className="at-map-disclaimer">Positions auto-advance toward each destination as a simulation — not real GPS tracking.</div>
+        </div>
         <div className="at-map-filters">
           {FILTERS.map((f) => (
             <button
@@ -137,6 +140,12 @@ function ShipMap({ fleet, alerts, onSelect }) {
                           last temp {s.lastTemperature}°C
                         </>
                       )}
+                      {s.location.simulated && (
+                        <>
+                          <br />
+                          <em>Simulated position</em>
+                        </>
+                      )}
                     </Popup>
                   </Marker>
                 ))}
@@ -163,6 +172,7 @@ function ShipMap({ fleet, alerts, onSelect }) {
                 )}
                 <div className="at-map-detail__row">
                   Location: {selected.location.lat.toFixed(4)}, {selected.location.lng.toFixed(4)}
+                  {selected.location.simulated && <span className="at-map-detail__sim-badge">Simulated</span>}
                 </div>
                 <button className="at-btn at-btn--primary at-map-detail__cta" onClick={() => onSelect(selected.aggregateId)}>
                   Open Full Details →

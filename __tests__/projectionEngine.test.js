@@ -35,8 +35,17 @@ describe("projectionEngine.applyEvent (pure reducer)", () => {
       { aggregateId: "CNT-LOC", eventType: "LOCATION_UPDATED", payload: { lat: 51.9225, lng: 4.47917 }, version: 2 },
     ];
     const state = events.reduce(projectionEngine.applyEvent, null);
-    expect(state.location).toEqual({ lat: 51.9225, lng: 4.47917 });
+    expect(state.location).toEqual({ lat: 51.9225, lng: 4.47917, simulated: false });
     expect(state.version).toBe(2);
+  });
+
+  test("LOCATION_UPDATED marks a simulated position as such", () => {
+    const events = [
+      { aggregateId: "CNT-LOC", eventType: "CONTAINER_CREATED", payload: { origin: "A", destination: "B" }, version: 1 },
+      { aggregateId: "CNT-LOC", eventType: "LOCATION_UPDATED", payload: { lat: 1, lng: 2, simulated: true }, version: 2 },
+    ];
+    const state = events.reduce(projectionEngine.applyEvent, null);
+    expect(state.location).toEqual({ lat: 1, lng: 2, simulated: true });
   });
 });
 
